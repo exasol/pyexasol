@@ -155,7 +155,7 @@ Parquet File
 Polars DataFrame
 ++++++++++++++++
 
-.. literalinclude:: ../../../examples/b07_polars.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/polars.py
     :language: python
     :caption: IMPORT / EXPORT to and from polars.DataFrame
 
