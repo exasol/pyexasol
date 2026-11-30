@@ -180,7 +180,7 @@ Parallel Export
 Parallel Import
 +++++++++++++++
 
-.. literalinclude:: ../../../examples/b04_parallel_import.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/parallel/import_per_node.py
     :language: python
     :caption: multi-process HTTP transport for IMPORT
 
