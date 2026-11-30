@@ -648,7 +648,7 @@ class ExaConnection:
 
         Args:
             dst:
-                Local path to directory for exporting files. Can be one either a Path or
+                Local path to directory for exporting files. Can be either a Path or
                 str. **The default behavior, which can be changed via** ``callback_params``,
                 **is that the specified directory should be empty.** If that is not
                 the case, one of these exceptions may be thrown:
@@ -666,7 +666,7 @@ class ExaConnection:
 
                 The ValueError exceptions would come from a check we provide via :func:`pyexasol.callback.check_export_to_parquet_directory_setting`.
                 The purpose of calling this check is to detect issues before executing code within the callback pattern, which uses three threads.
-                If a user has a different issue than we anticipated, it's possible the one of the other three exceptions is tossed for this, as
+                If a user has a different issue than we anticipated, it's possible one of the other three exceptions is tossed for this, as
                 discussed on `Importing and Exporting Data <https://exasol.github.io/pyexasol/master/user_guide/exploring_features/import_and_export/index.html>`__.
 
             query_or_table:
