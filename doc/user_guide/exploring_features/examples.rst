@@ -162,7 +162,7 @@ Polars DataFrame
 Other Methods
 +++++++++++++
 
-.. literalinclude:: ../../../examples/b02_import_export.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/other_methods.py
     :language: python
     :caption: other methods of IMPORT / EXPORT
 
