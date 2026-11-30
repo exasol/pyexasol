@@ -141,7 +141,7 @@ Examples of HTTP transport
 Pandas DataFrame
 ++++++++++++++++
 
-.. literalinclude:: ../../../examples/b01_pandas.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/pandas.py
     :language: python
     :caption: IMPORT / EXPORT to and from pandas.DataFrame
 
