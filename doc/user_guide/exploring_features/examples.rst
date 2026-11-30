@@ -148,7 +148,7 @@ Pandas DataFrame
 Parquet File
 ++++++++++++
 
-.. literalinclude:: ../../../examples/b08_parquet.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/parquet.py
     :language: python
     :caption: IMPORT / EXPORT to and from parquet files(s)
 
