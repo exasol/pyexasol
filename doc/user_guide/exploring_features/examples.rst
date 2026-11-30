@@ -171,7 +171,7 @@ Other Methods
 Parallel Export
 +++++++++++++++
 
-.. literalinclude:: ../../../examples/b03_parallel_export.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/parallel/export_per_node.py
     :language: python
     :caption: multi-process HTTP transport for EXPORT
 
