@@ -36,7 +36,12 @@ print(f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s")
 # Import from polars DataFrame into Exasol table
 with connect() as C:
     C.import_from_polars(df, "users_copy")
-    # Alternatively use polars LazyFrame the same way
+    statement = C.last_statement()
+
+print(f"IMPORTED {statement.rowcount()} rows in {statement.execution_time}s")
+
+# Alternatively use polars LazyFrame the same way (this appends to the rows imported above)
+with connect() as C:
     lf = df.lazy()
     C.import_from_polars(lf, "users_copy")
     statement = C.last_statement()

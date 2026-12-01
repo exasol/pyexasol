@@ -248,6 +248,13 @@ See :meth:`pyexasol.ExaConnection.import_from_polars`.
     :start-at: # Import from polars DataFrame into Exasol table
     :end-before: statement = C.last_statement()
 
+A ``LazyFrame`` can be imported the same way.
+
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars_dataframe.py
+    :language: python
+    :start-at: # Alternatively use polars LazyFrame the same way
+    :end-before: statement = C.last_statement()
+
 
 Write a Custom Variant
 ^^^^^^^^^^^^^^^^^^^^^^
