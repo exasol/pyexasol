@@ -138,12 +138,16 @@ Prepared Statements
 Examples of HTTP transport
 --------------------------
 
+.. _example_pandas:
+
 Pandas DataFrame
 ++++++++++++++++
 
 .. literalinclude:: ../../../examples/exploring_features/import_and_export/pandas.py
     :language: python
     :caption: IMPORT / EXPORT to and from pandas.DataFrame
+
+.. _example_parquet:
 
 Parquet File
 ++++++++++++
@@ -152,12 +156,16 @@ Parquet File
     :language: python
     :caption: IMPORT / EXPORT to and from parquet files(s)
 
+.. _example_polars:
+
 Polars DataFrame
 ++++++++++++++++
 
 .. literalinclude:: ../../../examples/exploring_features/import_and_export/polars.py
     :language: python
     :caption: IMPORT / EXPORT to and from polars.DataFrame
+
+.. _example_file:
 
 File
 ++++
@@ -166,12 +174,16 @@ File
     :language: python
     :caption: IMPORT / EXPORT to and from a file
 
+.. _example_list:
+
 List
 ++++
 
 .. literalinclude:: ../../../examples/exploring_features/import_and_export/list.py
     :language: python
     :caption: IMPORT / EXPORT to and from a list or other iterable
+
+.. _example_customization:
 
 Customization
 +++++++++++++
