@@ -1,7 +1,7 @@
 """
 HTTP transport
 
-EXPORT and IMPORT from Exasol to and from files / lists, etc.
+EXPORT and IMPORT from Exasol with custom callbacks and custom IMPORT / EXPORT parameters
 """
 
 import os
@@ -24,51 +24,6 @@ C = pyexasol.connect(
 # Prepare empty tables
 C.execute("TRUNCATE TABLE users_copy")
 C.execute("TRUNCATE TABLE users_copy_reordered")
-C.execute("TRUNCATE TABLE payments_copy")
-
-# Create temporary file
-file = tempfile.TemporaryFile()
-
-# Export to temporary file
-C.export_to_file(
-    file,
-    "users",
-    export_params={
-        "with_column_names": True,
-        "comment": "Exporting users to temp file",
-    },
-)
-
-file.seek(0)
-print(file.readline())
-print(file.readline())
-print(file.readline())
-file.seek(0)
-
-stmt = C.last_statement()
-print(f"EXPORTED {stmt.rowcount()} rows in {stmt.execution_time}s")
-
-# Import from temporary file
-C.import_from_file(file, "users_copy", import_params={"skip": 1})
-
-stmt = C.last_statement()
-print(f"IMPORTED {stmt.rowcount()} rows in {stmt.execution_time}s")
-
-file.close()
-
-# Export to list
-users = C.export_to_list("users")
-print(users[0])
-print(users[1])
-
-stmt = C.last_statement()
-print(f"EXPORTED {stmt.rowcount()} rows in {stmt.execution_time}s")
-
-# Import from list (or any other iterable)
-C.import_from_iterable(users, "users_copy")
-
-stmt = C.last_statement()
-print(f"IMPORTED {stmt.rowcount()} rows in {stmt.execution_time}s")
 
 
 # Export to custom callback

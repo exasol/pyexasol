@@ -159,12 +159,26 @@ Polars DataFrame
     :language: python
     :caption: IMPORT / EXPORT to and from polars.DataFrame
 
-Other Methods
+File
+++++
+
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/file.py
+    :language: python
+    :caption: IMPORT / EXPORT to and from a file
+
+List
+++++
+
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/list.py
+    :language: python
+    :caption: IMPORT / EXPORT to and from a list or other iterable
+
+Customization
 +++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/other_methods.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/customization.py
     :language: python
-    :caption: other methods of IMPORT / EXPORT
+    :caption: IMPORT / EXPORT with custom callbacks and custom parameters (gzip, encoding, columns, CSV formatting)
 
 .. _parallel_export:
 
