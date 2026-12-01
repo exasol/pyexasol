@@ -138,40 +138,66 @@ Prepared Statements
 Examples of HTTP transport
 --------------------------
 
+.. _example_pandas:
+
 Pandas DataFrame
 ++++++++++++++++
 
-.. literalinclude:: ../../../examples/b01_pandas.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/pandas_dataframe.py
     :language: python
     :caption: IMPORT / EXPORT to and from pandas.DataFrame
+
+.. _example_parquet:
 
 Parquet File
 ++++++++++++
 
-.. literalinclude:: ../../../examples/b08_parquet.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/parquet_file.py
     :language: python
     :caption: IMPORT / EXPORT to and from parquet files(s)
+
+.. _example_polars:
 
 Polars DataFrame
 ++++++++++++++++
 
-.. literalinclude:: ../../../examples/b07_polars.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/polars_dataframe.py
     :language: python
     :caption: IMPORT / EXPORT to and from polars.DataFrame
 
-Other Methods
+.. _example_file:
+
+File
+++++
+
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/file.py
+    :language: python
+    :caption: IMPORT / EXPORT to and from a file
+
+.. _example_list:
+
+List
+++++
+
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/list.py
+    :language: python
+    :caption: IMPORT / EXPORT to and from a list or other iterable
+
+.. _example_customization:
+
+Customization
 +++++++++++++
 
-.. literalinclude:: ../../../examples/b02_import_export.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/customization.py
     :language: python
-    :caption: other methods of IMPORT / EXPORT
+    :caption: IMPORT / EXPORT with custom callbacks and custom parameters (gzip, encoding, columns, CSV formatting)
 
 .. _parallel_export:
 
 Parallel Export
 +++++++++++++++
 
-.. literalinclude:: ../../../examples/b03_parallel_export.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/parallel/export_per_node.py
     :language: python
     :caption: multi-process HTTP transport for EXPORT
 
@@ -180,7 +206,7 @@ Parallel Export
 Parallel Import
 +++++++++++++++
 
-.. literalinclude:: ../../../examples/b04_parallel_import.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/parallel/import_per_node.py
     :language: python
     :caption: multi-process HTTP transport for IMPORT
 
@@ -189,14 +215,14 @@ Parallel Import
 Parallel Export/Import
 ++++++++++++++++++++++
 
-.. literalinclude:: ../../../examples/b05_parallel_export_import.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/parallel/export_transform_import.py
     :language: python
     :caption: multi-process HTTP transport for EXPORT followed by IMPORT
 
 HTTP Transport Errors
 +++++++++++++++++++++
 
-.. literalinclude:: ../../../examples/b06_http_transport_errors.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/http_transport_errors.py
     :language: python
     :caption: various ways to break HTTP transport and handle errors
 

@@ -209,7 +209,7 @@ Fingerprint Verification
 """""""""""""""""""""""""""
 
 Similar to JDBC / ODBC drivers, PyExasol supports fingerprint verification.
-For more information, see the ODBC entry on `fingerprint <https://docs.exasol.com/db/latest/connect_exasol/drivers/odbc/using_odbc.htm?Highlight=prepared%20statement#fingerprint>`__.
+For more information, see the ODBC entry on `fingerprint <https://docs.exasol.com/db/latest/connect_exasol/drivers/odbc.htm#ODBCconnectionstrings>`__.
 
 .. code-block:: python
 

@@ -56,9 +56,9 @@ way of inter-process communication. For example, you may use
 Examples
 ^^^^^^^^
 
-- :ref:`b03_parallel_export.py <parallel_export>` for EXPORT;
-- :ref:`b04_parallel_import.py <parallel_import>` for IMPORT;
-- :ref:`b05_parallel_export_import.py <parallel_export_and_import>` for EXPORT followed by IMPORT using the same child processes;
+- :ref:`export_per_node.py <parallel_export>` for EXPORT;
+- :ref:`import_per_node.py <parallel_import>` for IMPORT;
+- :ref:`export_transform_import.py <parallel_export_and_import>` for EXPORT followed by IMPORT using the same child processes;
 
 Example of EXPORT query executed in Exasol
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
