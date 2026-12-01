@@ -71,8 +71,8 @@ For a complete, runnable example, see :ref:`file.py <example_file>`.
 Export
 """"""
 See :meth:`pyexasol.ExaConnection.export_to_file`. This method supports exporting data
-from an Exasol database into a file, path object, file-like object opened in binary
-mode, or to a process ``STDOUT`` using ``sys.stdout.buffer``.
+from an Exasol database into a file, path object, or file-like object opened in binary
+mode.
 
 .. literalinclude:: ../../../../examples/exploring_features/import_and_export/file.py
     :language: python
@@ -84,8 +84,7 @@ mode, or to a process ``STDOUT`` using ``sys.stdout.buffer``.
 Import
 """"""
 See :meth:`pyexasol.ExaConnection.import_from_file`. This method supports importing
-data from a file, path object, file-like object opened in binary mode, or from a process
-``STDIN`` using ``sys.stdin.buffer``.
+data from a file, path object, or file-like object opened in binary mode.
 
 .. note::
 
