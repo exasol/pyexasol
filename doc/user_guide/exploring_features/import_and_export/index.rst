@@ -57,7 +57,7 @@ block.
 .. literalinclude:: ../../../../examples/exploring_features/import_and_export/file.py
     :language: python
     :start-at: def connect()
-    :end-before: # Create temporary file
+    :end-before: # Prepare empty table
 
 .. _variants:
 
