@@ -49,6 +49,16 @@ to parallelize importing or exporting data.
     SQL thread when the exception was caught. Thus, between runs, you might
     catch between 1 to 2 sub-exceptions.
 
+The examples on this page connect with a small helper, ``connect()``, which is defined at
+the top of each example file. Replace the connection arguments with your own, see
+:ref:`configuration`. The statements that need the connection are inside the ``with``
+block.
+
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/file.py
+    :language: python
+    :start-at: def connect()
+    :end-before: # Create temporary file
+
 .. _variants:
 
 Variants
@@ -56,20 +66,19 @@ Variants
 File
 ^^^^^
 
+For a complete, runnable example, see :ref:`file.py <example_file>`.
+
 Export
 """"""
 See :meth:`pyexasol.ExaConnection.export_to_file`. This method supports exporting data
 from an Exasol database into a file, path object, file-like object opened in binary
-mode, or to a process ``STDOUT`` using ``sys.stdout.buffer``. It supports the
-common :ref:`Import/Export parameters <parameters>`.
+mode, or to a process ``STDOUT`` using ``sys.stdout.buffer``.
 
-.. code-block:: python
-
-    # Export from file defined with string path
-    C.export_to_file('my_file.csv', "users")
-
-    # Export into STDOUT
-    C.export_to_file(sys.stdout.buffer, "users")
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/file.py
+    :language: python
+    :start-at: # Export to temporary file
+    :end-before: statement = C.last_statement()
+    :dedent: 4
 
 
 Import
@@ -101,147 +110,144 @@ data from a file, path object, file-like object opened in binary mode, or from a
      or write the file with ``LF`` line endings, for example with
      ``csv.writer(f, lineterminator="\n")``.
 
-.. code-block:: python
-
-    # Import from file defined with string path
-    C.import_from_file('/test/my_file.csv', "users")
-
-    # Import from path object
-    C.import_from_file(pathlib.Path('/test/my_file.csv'), "users")
-
-    # Import from opened file
-    file = open('/test/my_file.csv', 'rb')
-    C.import_from_file(file, "users")
-    file.close()
-
-    # Import from STDIN
-    C.import_from_file(sys.stdin.buffer, "users")
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/file.py
+    :language: python
+    :start-at: # Import from temporary file
+    :end-before: statement = C.last_statement()
+    :dedent: 4
 
 
 Iterable
 ^^^^^^^^
 
+For a complete, runnable example, see :ref:`list.py <example_list>`.
+
 Export
 """"""
-See :meth:`pyexasol.ExaConnection.export_to_list`.
+See :meth:`pyexasol.ExaConnection.export_to_list`. The source can be a table or a SQL query.
 
-.. code-block:: python
-
-    # Read from SQL
-    export_list = C.export_to_list("SELECT * FROM users")
-
-    # Read from table
-    export_list = C.export_to_list("users")
-
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/list.py
+    :language: python
+    :start-at: # Export to list
+    :end-before: statement = C.last_statement()
 
 Import
 """"""
-See :meth:`pyexasol.ExaConnection.import_from_iterable`.
+See :meth:`pyexasol.ExaConnection.import_from_iterable`. Any iterable can be imported,
+such as a list of tuples or a generator. A generator is suitable for very big imports,
+as long as it returns rows one-by-one and does not run out of memory.
 
-.. code-block:: python
-
-        my_list = [
-        (1, 'Bob', False, '2018-01-01'),
-        (2, 'Gill', True, '2018-02-01'),
-    ]
-
-    C.import_from_iterable(my_list, "users")
-
-    # This is suitable for very big INSERTS as long as the generator returns rows
-    # one-by-one and does not run out of memory.
-
-    def my_generator():
-        for i in range(5):
-            yield (i, 'Bob', True, '2017-01-01')
-
-    C.import_from_iterable(my_generator(), "users")
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/list.py
+    :language: python
+    :start-at: # Import from list (or any other iterable)
+    :end-before: statement = C.last_statement()
 
 .. _pandas_export_import:
 
 Pandas
 ^^^^^^
 
+For a complete, runnable example, see :ref:`pandas.py <example_pandas>`.
+
 Export
 """"""
 See :meth:`pyexasol.ExaConnection.export_to_pandas`.
 
-.. code-block:: python
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas.py
+    :language: python
+    :start-at: # Export from Exasol table into pandas.DataFrame
+    :end-before: statement = C.last_statement()
 
-    # Read from SQL
-    pd = C.export_to_pandas("SELECT * FROM users")
-
-    # Read from table
-    pd = C.export_to_pandas("users")
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas.py
+    :language: python
+    :start-at: # Export from SQL query
+    :end-before: statement = C.last_statement()
 
 
 Import
 """"""
 See :meth:`pyexasol.ExaConnection.import_from_pandas`.
 
-.. code-block:: python
-
-    C.import_from_pandas(pd, "users")
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas.py
+    :language: python
+    :start-at: # Import from pandas DataFrame into Exasol table
+    :end-before: statement = C.last_statement()
 
 .. _parquet_export_import:
 
 Parquet
 ^^^^^^^
 
+For a complete, runnable example, see :ref:`parquet.py <example_parquet>`.
+
 Export
 """"""
-See :meth:`pyexasol.ExaConnection.export_to_parquet`.
+See :meth:`pyexasol.ExaConnection.export_to_parquet`. ``dst`` is the local directory
+to write the parquet file(s) to, given as a ``str`` or a :class:`pathlib.Path`. By
+default, it must not exist yet or must be empty. To export into a directory which
+already contains files, set ``callback_params["existing_data_behavior"]`` to
+``"overwrite_or_ignore"`` or ``"delete_matching"``. Otherwise, a ``ValueError`` is
+raised before the export starts. Further ``callback_params`` are passed to
+:func:`pyarrow.dataset.write_dataset`.
 
-.. code-block:: python
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet.py
+    :language: python
+    :start-at: # Export from Exasol table into the temporary directory
+    :end-before: statement = C.last_statement()
+    :dedent: 4
 
-    # Read from SQL & write to parquet file in dst
-    C.export_to_parquet(dst=Path("local_empty_directory"), query_or_table="SELECT * FROM users")
-
-    # Read from table & write to parquet file in dst
-    C.export_to_parquet(dst="local_empty_directory", query_or_table="users")
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet.py
+    :language: python
+    :start-at: # Export from SQL query
+    :end-before: statement = C.last_statement()
+    :dedent: 4
 
 Import
 """"""
-See :meth:`pyexasol.ExaConnection.import_from_parquet`.
+See :meth:`pyexasol.ExaConnection.import_from_parquet`. The ``source`` can be:
 
-.. code-block:: python
+- a ``str`` representing a filepath which already contains a glob pattern, as in the
+  example below,
+- a ``list[pathlib.Path]`` of specific parquet files to load, or
+- a :class:`pathlib.Path`, which can be either a file or a directory. If it is a
+  directory, all files matching the pattern ``*.parquet`` are processed.
 
-    from pathlib import Path
-
-    # list[Path]: list of specific parquet files to load
-    C.import_from_parquet(source=[Path("local_path/test.parquet")], table="users")
-
-    # Path: can be either a file or directory. If it's a directory,
-    # all files matching this pattern *.parquet will be processed.
-    C.import_from_parquet(source=Path("local_path/test.parquet"), table="users")
-
-    # string: representing a filepath which already contains a glob pattern
-    C.import_from_parquet(source="local_path/*.parquet", table="users")
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet.py
+    :language: python
+    :start-at: # import_from_parquet allows for users
+    :end-at: C.import_from_parquet(source=filepath_glob, table="users_copy")
+    :dedent: 4
 
 .. _polars_export_import:
 
 Polars
 ^^^^^^
 
+For a complete, runnable example, see :ref:`polars.py <example_polars>`.
+
 Export
 """"""
 See :meth:`pyexasol.ExaConnection.export_to_polars`.
 
-.. code-block:: python
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars.py
+    :language: python
+    :start-at: # Export from Exasol table into polars.DataFrame
+    :end-before: statement = C.last_statement()
 
-    # Read from SQL
-    df = C.export_to_polars("SELECT * FROM users")
-
-    # Read from table
-    df = C.export_to_polars("users")
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars.py
+    :language: python
+    :start-at: # Export from SQL query
+    :end-before: statement = C.last_statement()
 
 
 Import
 """"""
 See :meth:`pyexasol.ExaConnection.import_from_polars`.
 
-.. code-block:: python
-
-    C.import_from_polars(df, "users")
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars.py
+    :language: python
+    :start-at: # Import from polars DataFrame into Exasol table
+    :end-before: statement = C.last_statement()
 
 
 Write a Custom Variant
@@ -252,35 +258,24 @@ Write a Custom Variant
     :py:mod:`pyexasol.callback` module. Their usage by the
     :class:`pyexasol.ExaConnection` class is documented in the :ref:`Variants` section.
 
+For a complete, runnable example, see :ref:`customization.py <example_customization>`.
+
 Export
 """"""
 
-Example of a callback exporting into a basic Python list.
+Example of a callback that keeps the first two lines of the exported CSV stream and
+discards the rest.
 
-.. code-block:: python
-
-    # Define callback function
-    def export_to_list(pipe, dst, **kwargs):
-        wrapped_pipe = io.TextIOWrapper(pipe, newline='\n')
-        reader = csv.reader(wrapped_pipe, lineterminator='\n', **kwargs)
-
-        return [row for row in reader]
-
-    # Run EXPORT using the defined callback function
-    C.export_to_callback(export_to_list, None, 'my_table')
-
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/customization.py
+    :language: python
+    :start-at: # Export to custom callback
+    :end-before: statement = C.last_statement()
 
 Import
 """"""
-Example of a callback importing from Pandas into Exasol.
+Example of a callback that writes lines into the pipe for IMPORT.
 
-.. code-block:: python
-
-    df = <pandas.DataFrame>
-
-    def import_from_pandas(pipe, src, **kwargs):
-        wrapped_pipe = io.TextIOWrapper(pipe, newline='\n')
-        return src.to_csv(wrapped_pipe, header=False, index=False, quoting=csv.QUOTE_NONNUMERIC, **kwargs)
-
-    # Run IMPORT using the defined callback function
-    C.import_from_callback(import_from_pandas, df, 'my_table')
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/customization.py
+    :language: python
+    :start-at: # Import from custom callback
+    :end-before: statement = C.last_statement()
