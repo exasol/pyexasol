@@ -27,11 +27,11 @@ def connect() -> pyexasol.ExaConnection:
 
 with tempfile.TemporaryDirectory() as directory_path:
 
+    # Export from Exasol table into the temporary directory into a local parquet file.
+    # The data is transferred as CSV, so BOOLEAN columns are exported as 1/0 and read as
+    # int64 by default. The native Parquet import (Exasol 2026.1.0 and newer) rejects
+    # int64 for BOOLEAN columns, so we export booleans as true/false to get a bool column.
     with connect() as C:
-        # Export from Exasol table into the temporary directory into a local parquet file.
-        # The data is transferred as CSV, so BOOLEAN columns are exported as 1/0 and read as
-        # int64 by default. The native Parquet import (Exasol 2026.1.0 and newer) rejects
-        # int64 for BOOLEAN columns, so we export booleans as true/false to get a bool column.
         C.export_to_parquet(
             dst=directory_path,
             query_or_table="users",
@@ -64,19 +64,26 @@ with tempfile.TemporaryDirectory() as directory_path:
             )
         """)
 
-        # import_from_parquet allows for users to specify parquet files in multiple ways;
-        # this example usage using a string with a glob pattern is just one of them.
-        filepath_glob = f"{directory_path}/*.parquet"
-        # Import from temporary directory with a local parquet file into an Exasol table
+    # import_from_parquet allows for users to specify parquet files in multiple ways;
+    # this example usage using a string with a glob pattern is just one of them.
+    filepath_glob = f"{directory_path}/*.parquet"
+    # On Exasol 2026.1.0 and newer, this uses the native Parquet import. It does not
+    # convert between types, so the Parquet column types must match the table (e.g. a
+    # Parquet double cannot be imported into a DECIMAL column). It imports the files in
+    # batches of max_files_per_batch (default 1), the only callback_params key it accepts.
+    # Pass native=False to use the callback-based import instead, which converts types
+    # through CSV. See import_from_parquet() for all differences.
+    # Import from temporary directory with a local parquet file into an Exasol table
+    with connect() as C:
         C.import_from_parquet(source=filepath_glob, table="users_copy")
 
         imported_rows = C.execute("SELECT COUNT(*) FROM users_copy").fetchval()
 
     print(f"IMPORTED {imported_rows} rows")
 
+    # Export from SQL query
     basename_template = "second-export_{i}.parquet"
     with connect() as C:
-        # Export from SQL query
         C.export_to_parquet(
             dst=directory_path,
             query_or_table="SELECT user_id, user_name FROM users WHERE user_id >= 5000",

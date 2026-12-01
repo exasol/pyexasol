@@ -20,20 +20,21 @@ def connect() -> pyexasol.ExaConnection:
     )
 
 
+# Prepare empty table
 with connect() as C:
-    # Prepare empty table
     C.execute("TRUNCATE TABLE users_copy")
-    # Export to list
-    users = C.export_to_list("users")
 
+# Export to list
+with connect() as C:
+    users = C.export_to_list("users")
     statement = C.last_statement()
 
 print(users[0])
 print(users[1])
 print(f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s")
 
+# Import from list (or any other iterable)
 with connect() as C:
-    # Import from list (or any other iterable)
     C.import_from_iterable(users, "users_copy")
     statement = C.last_statement()
 

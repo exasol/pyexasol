@@ -24,13 +24,16 @@ def connect() -> pyexasol.ExaConnection:
     )
 
 
+# Prepare empty tables
+with connect() as C:
+    C.execute("TRUNCATE TABLE users_copy")
+    C.execute("TRUNCATE TABLE users_copy_reordered")
+
+
 # Export to custom callback
 def my_export_callback(pipe, dst):
-    lines = list()
-
     # Save 2 first lines
-    lines.append(pipe.readline())
-    lines.append(pipe.readline())
+    lines = [pipe.readline(), pipe.readline()]
 
     # Dump everything else to /dev/null
     dev_null = open(os.devnull, "wb")
@@ -40,11 +43,8 @@ def my_export_callback(pipe, dst):
     return lines
 
 
+# Run EXPORT using the custom callback function
 with connect() as C:
-    # Prepare empty tables
-    C.execute("TRUNCATE TABLE users_copy")
-    C.execute("TRUNCATE TABLE users_copy_reordered")
-
     result = C.export_to_callback(my_export_callback, None, "users")
 
     statement = C.last_statement()
@@ -59,6 +59,7 @@ def my_import_callback(pipe, src):
         pipe.write(line)
 
 
+# Run IMPORT using the custom callback function
 with connect() as C:
     C.import_from_callback(my_import_callback, result, "users_copy")
     statement = C.last_statement()

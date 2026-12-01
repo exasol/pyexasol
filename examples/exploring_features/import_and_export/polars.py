@@ -21,17 +21,20 @@ def connect() -> pyexasol.ExaConnection:
     )
 
 
+# Prepare empty table
 with connect() as C:
     C.execute("TRUNCATE TABLE users_copy")
-    # Export from Exasol table into polars.DataFrame
+
+# Export from Exasol table into polars.DataFrame
+with connect() as C:
     df = C.export_to_polars("users")
     statement = C.last_statement()
 
 print(df.describe())
 print(f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s")
 
+# Import from polars DataFrame into Exasol table
 with connect() as C:
-    # Import from polars DataFrame into Exasol table
     C.import_from_polars(df, "users_copy")
     # Alternatively use polars LazyFrame the same way
     lf = df.lazy()
@@ -40,8 +43,8 @@ with connect() as C:
 
 print(f"IMPORTED {statement.rowcount()} rows in {statement.execution_time}s")
 
+# Export from SQL query
 with connect() as C:
-    # Export from SQL query
     df = C.export_to_polars(
         "SELECT user_id, user_name FROM users WHERE user_id >= 5000"
     )

@@ -23,13 +23,14 @@ def connect() -> pyexasol.ExaConnection:
     )
 
 
+# Prepare empty table
+with connect() as C:
+    C.execute("TRUNCATE TABLE users_copy")
+
 # Create temporary file
 with tempfile.TemporaryFile() as file:
+    # Export to temporary file
     with connect() as C:
-        # Prepare empty table
-        C.execute("TRUNCATE TABLE users_copy")
-
-        # Export to temporary file
         C.export_to_file(
             file,
             "users",
@@ -48,8 +49,8 @@ with tempfile.TemporaryFile() as file:
 
     print(f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s")
 
+    # Import from temporary file
     with connect() as C:
-        # Import from temporary file
         C.import_from_file(file, "users_copy", import_params={"skip": 1})
         statement = C.last_statement()
 
