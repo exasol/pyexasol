@@ -2,6 +2,8 @@
 Parallel HTTP transport
 
 Edge cases, killing & failing various components at different times
+
+Each case uses its own connection, as some of them abort or close it.
 """
 
 import os
@@ -21,14 +23,16 @@ printer = pprint.PrettyPrinter(indent=4, width=140)
 
 dev_null = open(os.devnull, "wb")
 
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    debug=False,
-    websocket_sslopt=config.websocket_sslopt,
-)
+
+def connect() -> pyexasol.ExaConnection:
+    return pyexasol.connect(
+        dsn=config.dsn,
+        user=config.user,
+        password=config.password,
+        schema=config.schema,
+        debug=False,
+        websocket_sslopt=config.websocket_sslopt,
+    )
 
 
 ###
@@ -41,7 +45,9 @@ def observer_callback(pipe, dst, **kwargs) -> None:
     shutil.copyfileobj(pipe, dev_null)
 
 
-C.export_to_callback(observer_callback, None, "SELECT * FROM users LIMIT 1000")
+with connect() as C:
+    C.export_to_callback(observer_callback, None, "SELECT * FROM users LIMIT 1000")
+
 print("--- Finished Observer callback (normal execution) ---\n")
 
 ###
@@ -50,7 +56,10 @@ print("--- Finished Observer callback (normal execution) ---\n")
 
 
 try:
-    C.export_to_callback(observer_callback, None, "SELECT * FROM usersaaa LIMIT 1000")
+    with connect() as C:
+        C.export_to_callback(
+            observer_callback, None, "SELECT * FROM usersaaa LIMIT 1000"
+        )
 except ExaExportError as ex:
     print(ex)
 
@@ -70,7 +79,10 @@ def abort_query_callback(pipe, dst, **kwargs) -> None:
 
 
 try:
-    C.export_to_callback(abort_query_callback, None, "SELECT * FROM users LIMIT 1000")
+    with connect() as C:
+        C.export_to_callback(
+            abort_query_callback, None, "SELECT * FROM users LIMIT 1000"
+        )
 except ExaExportError as ex:
     print(ex)
 
@@ -90,9 +102,10 @@ def export_runtime_error_callback(pipe, dst, **kwargs):
 
 
 try:
-    C.export_to_callback(
-        export_runtime_error_callback, None, "SELECT * FROM users LIMIT 1000"
-    )
+    with connect() as C:
+        C.export_to_callback(
+            export_runtime_error_callback, None, "SELECT * FROM users LIMIT 1000"
+        )
 except ExaExportError as ex:
     print(ex)
 
@@ -112,7 +125,8 @@ def import_runtime_error_callback(pipe, src, **kwargs):
 
 
 try:
-    C.import_from_callback(import_runtime_error_callback, None, "users_copy")
+    with connect() as C:
+        C.import_from_callback(import_runtime_error_callback, None, "users_copy")
 except ExaImportError as ex:
     print(ex)
 
@@ -132,9 +146,10 @@ def close_connection_callback(pipe, dst, **kwargs) -> None:
 
 
 try:
-    C.export_to_callback(
-        close_connection_callback, None, "SELECT * FROM users LIMIT 1000"
-    )
+    with connect() as C:
+        C.export_to_callback(
+            close_connection_callback, None, "SELECT * FROM users LIMIT 1000"
+        )
 except ExaExportError as e:
     print(e)
 
