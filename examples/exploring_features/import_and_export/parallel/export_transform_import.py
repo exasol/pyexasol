@@ -63,13 +63,16 @@ class ExportProc(multiprocessing.Process):
         )
 
 
+# This guard is required: the child processes started below may re-import this module
+# (e.g. when the "spawn" or "forkserver" start method is used), and without it each child
+# would run this code again, including connecting and starting more processes.
 if __name__ == "__main__":
     pool_size = 8
     pool = []
     exa_address_export = []
     exa_address_import = []
 
-    C = pyexasol.connect(
+    with pyexasol.connect(
         dsn=config.dsn,
         user=config.user,
         password=config.password,
@@ -77,47 +80,50 @@ if __name__ == "__main__":
         compression=True,
         encryption=True,
         websocket_sslopt=config.websocket_sslopt,
-    )
+    ) as C:
+        C.execute("TRUNCATE TABLE payments_copy")
 
-    C.execute("TRUNCATE TABLE payments_copy")
+        for i in C.get_nodes(pool_size):
+            proc = ExportProc(i)
+            proc.start()
 
-    for i in C.get_nodes(pool_size):
-        proc = ExportProc(i)
-        proc.start()
+            pool.append(proc)
+            pair = proc.exa_address_pair
 
-        pool.append(proc)
-        pair = proc.exa_address_pair
+            exa_address_export.append(pair[0])
+            exa_address_import.append(pair[1])
 
-        exa_address_export.append(pair[0])
-        exa_address_import.append(pair[1])
+        printer.pprint(pool)
+        printer.pprint(exa_address_export)
+        printer.pprint(exa_address_import)
 
-    printer.pprint(pool)
-    printer.pprint(exa_address_export)
-    printer.pprint(exa_address_import)
+        try:
+            C.export_parallel(
+                exa_address_export,
+                "SELECT * FROM payments",
+                export_params={"with_column_names": True},
+            )
+        except (Exception, KeyboardInterrupt):
+            for p in pool:
+                p.terminate()
+                p.join()
+        else:
+            statement = C.last_statement()
+            print(
+                f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s"
+            )
 
-    try:
-        C.export_parallel(
-            exa_address_export,
-            "SELECT * FROM payments",
-            export_params={"with_column_names": True},
-        )
-    except (Exception, KeyboardInterrupt):
-        for p in pool:
-            p.terminate()
-            p.join()
-    else:
-        stmt = C.last_statement()
-        print(f"EXPORTED {stmt.rowcount()} rows in {stmt.execution_time}s")
-
-    try:
-        C.import_parallel(exa_address_import, "payments_copy")
-    except (Exception, KeyboardInterrupt):
-        for p in pool:
-            p.terminate()
-            p.join()
-    else:
-        stmt = C.last_statement()
-        print(f"IMPORTED {stmt.rowcount()} rows in {stmt.execution_time}s")
+        try:
+            C.import_parallel(exa_address_import, "payments_copy")
+        except (Exception, KeyboardInterrupt):
+            for p in pool:
+                p.terminate()
+                p.join()
+        else:
+            statement = C.last_statement()
+            print(
+                f"IMPORTED {statement.rowcount()} rows in {statement.execution_time}s"
+            )
 
     for p in pool:
         p.join()

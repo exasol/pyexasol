@@ -54,39 +54,43 @@ class ImportProc(multiprocessing.Process):
         print(f"Child process {self.node['idx']} finished, imported rows: {len(pd)}")
 
 
+# This guard is required: the child processes started below may re-import this module
+# (e.g. when the "spawn" or "forkserver" start method is used), and without it each child
+# would run this code again, including connecting and starting more processes.
 if __name__ == "__main__":
     pool_size = 5
     pool = []
     exa_address_list = []
 
-    C = pyexasol.connect(
+    with pyexasol.connect(
         dsn=config.dsn,
         user=config.user,
         password=config.password,
         schema=config.schema,
         websocket_sslopt=config.websocket_sslopt,
-    )
+    ) as C:
+        C.execute("TRUNCATE TABLE parallel_import")
 
-    C.execute("TRUNCATE TABLE parallel_import")
+        for n in C.get_nodes(pool_size):
+            proc = ImportProc(n)
+            proc.start()
 
-    for n in C.get_nodes(pool_size):
-        proc = ImportProc(n)
-        proc.start()
+            pool.append(proc)
+            exa_address_list.append(proc.exa_address)
 
-        pool.append(proc)
-        exa_address_list.append(proc.exa_address)
+        printer.pprint(pool)
+        printer.pprint(exa_address_list)
 
-    printer.pprint(pool)
-    printer.pprint(exa_address_list)
-
-    try:
-        C.import_parallel(exa_address_list, "parallel_import")
-    except (Exception, KeyboardInterrupt):
-        for p in pool:
-            p.terminate()
-    else:
-        stmt = C.last_statement()
-        print(f"IMPORTED {stmt.rowcount()} rows in {stmt.execution_time}s")
-    finally:
-        for p in pool:
-            p.join()
+        try:
+            C.import_parallel(exa_address_list, "parallel_import")
+        except (Exception, KeyboardInterrupt):
+            for p in pool:
+                p.terminate()
+        else:
+            statement = C.last_statement()
+            print(
+                f"IMPORTED {statement.rowcount()} rows in {statement.execution_time}s"
+            )
+        finally:
+            for p in pool:
+                p.join()
