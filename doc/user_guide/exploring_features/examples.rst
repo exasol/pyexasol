@@ -143,7 +143,7 @@ Examples of HTTP transport
 Pandas DataFrame
 ++++++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/pandas.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/pandas_dataframe.py
     :language: python
     :caption: IMPORT / EXPORT to and from pandas.DataFrame
 
@@ -152,7 +152,7 @@ Pandas DataFrame
 Parquet File
 ++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/parquet.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/parquet_file.py
     :language: python
     :caption: IMPORT / EXPORT to and from parquet files(s)
 
@@ -161,7 +161,7 @@ Parquet File
 Polars DataFrame
 ++++++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/polars.py
+.. literalinclude:: ../../../examples/exploring_features/import_and_export/polars_dataframe.py
     :language: python
     :caption: IMPORT / EXPORT to and from polars.DataFrame
 

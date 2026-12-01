@@ -147,18 +147,18 @@ as long as it returns rows one-by-one and does not run out of memory.
 Pandas
 ^^^^^^
 
-For a complete, runnable example, see :ref:`pandas.py <example_pandas>`.
+For a complete, runnable example, see :ref:`pandas_dataframe.py <example_pandas>`.
 
 Export
 """"""
 See :meth:`pyexasol.ExaConnection.export_to_pandas`.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas.py
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas_dataframe.py
     :language: python
     :start-at: # Export from Exasol table into pandas.DataFrame
     :end-before: statement = C.last_statement()
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas.py
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas_dataframe.py
     :language: python
     :start-at: # Export from SQL query
     :end-before: statement = C.last_statement()
@@ -168,7 +168,7 @@ Import
 """"""
 See :meth:`pyexasol.ExaConnection.import_from_pandas`.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas.py
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas_dataframe.py
     :language: python
     :start-at: # Import from pandas DataFrame into Exasol table
     :end-before: statement = C.last_statement()
@@ -178,7 +178,7 @@ See :meth:`pyexasol.ExaConnection.import_from_pandas`.
 Parquet
 ^^^^^^^
 
-For a complete, runnable example, see :ref:`parquet.py <example_parquet>`.
+For a complete, runnable example, see :ref:`parquet_file.py <example_parquet>`.
 
 Export
 """"""
@@ -190,13 +190,13 @@ already contains files, set ``callback_params["existing_data_behavior"]`` to
 raised before the export starts. Further ``callback_params`` are passed to
 :func:`pyarrow.dataset.write_dataset`.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet.py
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet_file.py
     :language: python
     :start-at: # Export from Exasol table into the temporary directory
     :end-before: statement = C.last_statement()
     :dedent: 4
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet.py
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet_file.py
     :language: python
     :start-at: # Export from SQL query
     :end-before: statement = C.last_statement()
@@ -212,7 +212,7 @@ See :meth:`pyexasol.ExaConnection.import_from_parquet`. The ``source`` can be:
 - a :class:`pathlib.Path`, which can be either a file or a directory. If it is a
   directory, all files matching the pattern ``*.parquet`` are processed.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet.py
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet_file.py
     :language: python
     :start-at: # import_from_parquet allows for users
     :end-at: C.import_from_parquet(source=filepath_glob, table="users_copy")
@@ -223,18 +223,18 @@ See :meth:`pyexasol.ExaConnection.import_from_parquet`. The ``source`` can be:
 Polars
 ^^^^^^
 
-For a complete, runnable example, see :ref:`polars.py <example_polars>`.
+For a complete, runnable example, see :ref:`polars_dataframe.py <example_polars>`.
 
 Export
 """"""
 See :meth:`pyexasol.ExaConnection.export_to_polars`.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars.py
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars_dataframe.py
     :language: python
     :start-at: # Export from Exasol table into polars.DataFrame
     :end-before: statement = C.last_statement()
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars.py
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars_dataframe.py
     :language: python
     :start-at: # Export from SQL query
     :end-before: statement = C.last_statement()
@@ -244,7 +244,7 @@ Import
 """"""
 See :meth:`pyexasol.ExaConnection.import_from_polars`.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars.py
+.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars_dataframe.py
     :language: python
     :start-at: # Import from polars DataFrame into Exasol table
     :end-before: statement = C.last_statement()
