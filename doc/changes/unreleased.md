@@ -24,7 +24,7 @@ Code that works today can fail after a database upgrade to 2026.1.0 if it relies
 
 To resolve this, either:
 
-* Adapt the code, for example by making the Parquet column types match the table (e.g. a `DOUBLE` column instead of `DECIMAL`; `examples/b08_parquet.py` shows this), or
+* Adapt the code, for example by making the Parquet column types match the table (e.g. a `DOUBLE` column instead of `DECIMAL`; `examples/exploring_features/import_and_export/parquet.py` shows this), or
 * Pass `native=False` to keep using the callback-based import.
 
 #### Changed behavior
@@ -65,8 +65,11 @@ The classes in `pyexasol/http_transport.py` are thin wrappers around the new bui
 * #394:
   * Moved `get_parquet_files` from `pyexasol/callback.py` to `pyexasol/transport/parquet/importer.py`, where `ensure_no_nested_columns` is also defined. The old import path still works but is deprecated.
   * `import_from_parquet()` now resolves the source files and checks them for nested columns before the transport starts.
+* #395:
+  * Moved the import and export examples to `examples/exploring_features/import_and_export/` and renamed them (e.g. `b01_pandas.py` is now `pandas.py`, the parallel ones are in the `parallel/` subdirectory). Modernized them with context managers.
 
 ## Documentation
 
 * #370: Documented the row separator required when importing files with `CRLF` line endings
 * #474: Added links to import/export parameters in user guide for all callback variants
+* #395: The import and export sections of the user guide now include code from the runnable examples instead of untested hand-written snippets.
