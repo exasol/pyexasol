@@ -51,7 +51,6 @@ with tempfile.TemporaryFile() as file:
     with connect() as C:
         # Import from temporary file
         C.import_from_file(file, "users_copy", import_params={"skip": 1})
-
         statement = C.last_statement()
 
-    print(f"IMPORTED {statement.rowcount()} rows in {statement.execution_time}s")
+print(f"IMPORTED {statement.rowcount()} rows in {statement.execution_time}s")
