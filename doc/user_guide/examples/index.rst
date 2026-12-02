@@ -8,8 +8,8 @@ Examples
 
     basic_sql_operations
     import_and_export/index
-    advanced_topics
     json_libraries
+    advanced_topics
 
 Preparation
 -----------

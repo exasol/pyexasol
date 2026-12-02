@@ -1,7 +1,7 @@
 .. _example_customization:
 
-Customization
-=============
+Custom Functions
+================
 
 .. literalinclude:: ../../../../examples/features/import_and_export/customization.py
     :language: python

@@ -1,8 +1,8 @@
 Basic SQL Operations
 ====================
 
-Basic
-+++++
+Basic Query
++++++++++++
 
 .. literalinclude:: ../../../examples/a01_basic.py
     :language: python

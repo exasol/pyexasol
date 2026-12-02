@@ -1,5 +1,5 @@
-Parallel
-========
+Parallel HTTP Transport
+=======================
 
 .. _parallel_export:
 
