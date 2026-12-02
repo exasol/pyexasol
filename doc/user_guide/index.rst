@@ -8,4 +8,5 @@
 
     getting_started
     configuration/index
+    examples/index
     features/index
