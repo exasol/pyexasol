@@ -3,6 +3,10 @@ import ssl
 
 dsn = os.environ.get("EXAHOST", "localhost:8563")
 user = os.environ.get("EXAUID", "SYS")
+# NOTE: These values are meant for a local, disposable test database (the defaults
+# match the Docker test setup). Do not use real credentials here or export them as
+# environment variables. For real systems, use `getpass` for interactive use, or a
+# secret store/vault for automated runs.
 password = os.environ.get("EXAPWD", "exasol")
 schema = os.environ.get("EXASCHEMA", "TEST")
 # For usage with a Docker test setup, we deactivate the requirement to use a strict
