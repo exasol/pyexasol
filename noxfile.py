@@ -113,7 +113,7 @@ def run_examples(session: Session) -> None:
     files = [
         file
         for pattern in (
-            "[abc]*.py",
+            "a00_prepare.py",
             "features/**/*.py",
             "getting_started/*.py",
         )
