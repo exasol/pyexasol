@@ -116,6 +116,6 @@ Diving Deeper
 The PyExasol documentation covers many topics at different levels of experience:
 
 * For configuring usage of PyExasol, see :ref:`configuration`.
-* For more useful starting tips and examples, see :ref:`exploring_features` and, in particular, the :ref:`examples` page.
+* For more useful starting tips and examples, see :ref:`features` and, in particular, the :ref:`examples` page.
 * For an overview of the API, check out the :ref:`API` page.
 * As a user's needs with PyExasol become more advanced, check out the :ref:`advanced_topics`.

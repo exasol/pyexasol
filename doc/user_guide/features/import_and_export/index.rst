@@ -54,7 +54,7 @@ the top of each example file. Replace the connection arguments with your own, se
 :ref:`configuration`. The statements that need the connection are inside the ``with``
 block.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/file.py
+.. literalinclude:: ../../../../examples/features/import_and_export/file.py
     :language: python
     :start-at: def connect()
     :end-before: # Prepare empty table
@@ -74,7 +74,7 @@ See :meth:`pyexasol.ExaConnection.export_to_file`. This method supports exportin
 from an Exasol database into a file, path object, or file-like object opened in binary
 mode.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/file.py
+.. literalinclude:: ../../../../examples/features/import_and_export/file.py
     :language: python
     :start-at: # Export to temporary file
     :end-before: statement = C.last_statement()
@@ -109,7 +109,7 @@ data from a file, path object, or file-like object opened in binary mode.
      or write the file with ``LF`` line endings, for example with
      ``csv.writer(f, lineterminator="\n")``.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/file.py
+.. literalinclude:: ../../../../examples/features/import_and_export/file.py
     :language: python
     :start-at: # Import from temporary file
     :end-before: statement = C.last_statement()
@@ -125,7 +125,7 @@ Export
 """"""
 See :meth:`pyexasol.ExaConnection.export_to_list`. The source can be a table or a SQL query.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/list.py
+.. literalinclude:: ../../../../examples/features/import_and_export/list.py
     :language: python
     :start-at: # Export to list
     :end-before: statement = C.last_statement()
@@ -136,7 +136,7 @@ See :meth:`pyexasol.ExaConnection.import_from_iterable`. Any iterable can be imp
 such as a list of tuples or a generator. A generator is suitable for very big imports,
 as long as it returns rows one-by-one and does not run out of memory.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/list.py
+.. literalinclude:: ../../../../examples/features/import_and_export/list.py
     :language: python
     :start-at: # Import from list (or any other iterable)
     :end-before: statement = C.last_statement()
@@ -152,12 +152,12 @@ Export
 """"""
 See :meth:`pyexasol.ExaConnection.export_to_pandas`.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas_dataframe.py
+.. literalinclude:: ../../../../examples/features/import_and_export/pandas_dataframe.py
     :language: python
     :start-at: # Export from Exasol table into pandas.DataFrame
     :end-before: statement = C.last_statement()
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas_dataframe.py
+.. literalinclude:: ../../../../examples/features/import_and_export/pandas_dataframe.py
     :language: python
     :start-at: # Export from SQL query
     :end-before: statement = C.last_statement()
@@ -167,7 +167,7 @@ Import
 """"""
 See :meth:`pyexasol.ExaConnection.import_from_pandas`.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/pandas_dataframe.py
+.. literalinclude:: ../../../../examples/features/import_and_export/pandas_dataframe.py
     :language: python
     :start-at: # Import from pandas DataFrame into Exasol table
     :end-before: statement = C.last_statement()
@@ -189,13 +189,13 @@ already contains files, set ``callback_params["existing_data_behavior"]`` to
 raised before the export starts. Further ``callback_params`` are passed to
 :func:`pyarrow.dataset.write_dataset`.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet_file.py
+.. literalinclude:: ../../../../examples/features/import_and_export/parquet_file.py
     :language: python
     :start-at: # Export from Exasol table into the temporary directory
     :end-before: statement = C.last_statement()
     :dedent: 4
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet_file.py
+.. literalinclude:: ../../../../examples/features/import_and_export/parquet_file.py
     :language: python
     :start-at: # Export from SQL query
     :end-before: statement = C.last_statement()
@@ -211,7 +211,7 @@ See :meth:`pyexasol.ExaConnection.import_from_parquet`. The ``source`` can be:
 - a :class:`pathlib.Path`, which can be either a file or a directory. If it is a
   directory, all files matching the pattern ``*.parquet`` are processed.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/parquet_file.py
+.. literalinclude:: ../../../../examples/features/import_and_export/parquet_file.py
     :language: python
     :start-at: # import_from_parquet allows for users
     :end-at: C.import_from_parquet(source=filepath_glob, table="users_copy")
@@ -228,12 +228,12 @@ Export
 """"""
 See :meth:`pyexasol.ExaConnection.export_to_polars`.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars_dataframe.py
+.. literalinclude:: ../../../../examples/features/import_and_export/polars_dataframe.py
     :language: python
     :start-at: # Export from Exasol table into polars.DataFrame
     :end-before: statement = C.last_statement()
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars_dataframe.py
+.. literalinclude:: ../../../../examples/features/import_and_export/polars_dataframe.py
     :language: python
     :start-at: # Export from SQL query
     :end-before: statement = C.last_statement()
@@ -243,14 +243,14 @@ Import
 """"""
 See :meth:`pyexasol.ExaConnection.import_from_polars`.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars_dataframe.py
+.. literalinclude:: ../../../../examples/features/import_and_export/polars_dataframe.py
     :language: python
     :start-at: # Import from polars DataFrame into Exasol table
     :end-before: statement = C.last_statement()
 
 A ``LazyFrame`` can be imported the same way.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/polars_dataframe.py
+.. literalinclude:: ../../../../examples/features/import_and_export/polars_dataframe.py
     :language: python
     :start-at: # Alternatively use polars LazyFrame the same way
     :end-before: statement = C.last_statement()
@@ -272,7 +272,7 @@ Export
 Example of a callback that keeps the first two lines of the exported CSV stream and
 discards the rest.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/customization.py
+.. literalinclude:: ../../../../examples/features/import_and_export/customization.py
     :language: python
     :start-at: # Export to custom callback
     :end-before: statement = C.last_statement()
@@ -281,7 +281,7 @@ Import
 """"""
 Example of a callback that writes lines into the pipe for IMPORT.
 
-.. literalinclude:: ../../../../examples/exploring_features/import_and_export/customization.py
+.. literalinclude:: ../../../../examples/features/import_and_export/customization.py
     :language: python
     :start-at: # Import from custom callback
     :end-before: statement = C.last_statement()

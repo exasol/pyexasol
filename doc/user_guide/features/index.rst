@@ -1,7 +1,7 @@
-.. _exploring_features:
+.. _features:
 
-Exploring PyExasol's Features
-=============================
+Features
+========
 
 .. toctree::
     :maxdepth: 2

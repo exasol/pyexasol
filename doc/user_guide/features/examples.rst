@@ -143,7 +143,7 @@ Examples of HTTP transport
 Pandas DataFrame
 ++++++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/pandas_dataframe.py
+.. literalinclude:: ../../../examples/features/import_and_export/pandas_dataframe.py
     :language: python
     :caption: IMPORT / EXPORT to and from pandas.DataFrame
 
@@ -152,7 +152,7 @@ Pandas DataFrame
 Parquet File
 ++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/parquet_file.py
+.. literalinclude:: ../../../examples/features/import_and_export/parquet_file.py
     :language: python
     :caption: IMPORT / EXPORT to and from parquet files(s)
 
@@ -161,7 +161,7 @@ Parquet File
 Polars DataFrame
 ++++++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/polars_dataframe.py
+.. literalinclude:: ../../../examples/features/import_and_export/polars_dataframe.py
     :language: python
     :caption: IMPORT / EXPORT to and from polars.DataFrame
 
@@ -170,7 +170,7 @@ Polars DataFrame
 File
 ++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/file.py
+.. literalinclude:: ../../../examples/features/import_and_export/file.py
     :language: python
     :caption: IMPORT / EXPORT to and from a file
 
@@ -179,7 +179,7 @@ File
 List
 ++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/list.py
+.. literalinclude:: ../../../examples/features/import_and_export/list.py
     :language: python
     :caption: IMPORT / EXPORT to and from a list or other iterable
 
@@ -188,7 +188,7 @@ List
 Customization
 +++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/customization.py
+.. literalinclude:: ../../../examples/features/import_and_export/customization.py
     :language: python
     :caption: IMPORT / EXPORT with custom callbacks and custom parameters (gzip, encoding, columns, CSV formatting)
 
@@ -197,7 +197,7 @@ Customization
 Parallel Export
 +++++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/parallel/export_per_node.py
+.. literalinclude:: ../../../examples/features/import_and_export/parallel/export_per_node.py
     :language: python
     :caption: multi-process HTTP transport for EXPORT
 
@@ -206,7 +206,7 @@ Parallel Export
 Parallel Import
 +++++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/parallel/import_per_node.py
+.. literalinclude:: ../../../examples/features/import_and_export/parallel/import_per_node.py
     :language: python
     :caption: multi-process HTTP transport for IMPORT
 
@@ -215,14 +215,14 @@ Parallel Import
 Parallel Export/Import
 ++++++++++++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/parallel/export_transform_import.py
+.. literalinclude:: ../../../examples/features/import_and_export/parallel/export_transform_import.py
     :language: python
     :caption: multi-process HTTP transport for EXPORT followed by IMPORT
 
 HTTP Transport Errors
 +++++++++++++++++++++
 
-.. literalinclude:: ../../../examples/exploring_features/import_and_export/http_transport_errors.py
+.. literalinclude:: ../../../examples/features/import_and_export/http_transport_errors.py
     :language: python
     :caption: various ways to break HTTP transport and handle errors
 
