@@ -20,7 +20,7 @@ Edge Cases
 Using DB-API 2.0
 ++++++++++++++++++++++++
 
-.. literalinclude:: ../../../examples/advanced_topics/use_dbapi2.py
+.. literalinclude:: ../../../examples/features/advanced_topics/use_dbapi2.py
     :language: python
     :caption: using the DB-API 2.0 facade
 

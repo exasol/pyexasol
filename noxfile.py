@@ -116,7 +116,6 @@ def run_examples(session: Session) -> None:
             "[abcj]*.py",
             "features/**/*.py",
             "getting_started/*.py",
-            "advanced_topics/*.py",
         )
         for file in path.glob(pattern)
     ]
