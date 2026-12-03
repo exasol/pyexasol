@@ -129,7 +129,7 @@ def run_examples(session: Session) -> None:
                 ".".join(("examples", *module_parts)),
             )
         except Exception:
-            errors.append(file.name)
+            errors.append(str(file.relative_to(path)))
 
     print(f"Ran {len(all_files)} examples")
     if len(errors) > 0:
