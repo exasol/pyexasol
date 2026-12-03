@@ -4,7 +4,7 @@
 
 This update improves error reporting for `import_from_callback` and `export_to_callback`
 (used internally for the `import_from_*` and `export_to_*`
-[variants](https://exasol.github.io/pyexasol/master/user_guide/exploring_features/import_and_export/index.html#variants))
+[variants](https://exasol.github.io/pyexasol/master/user_guide/features/import_and_export/index.html#variants))
 by introducing a custom exception pattern. When data transfer fails, the library now
 captures and wraps exceptions from the main execution thread, the HTTP thread,
 and SQL thread. This ensures that concurrent failures are no longer obscured by whichever
