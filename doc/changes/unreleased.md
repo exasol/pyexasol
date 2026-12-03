@@ -74,3 +74,4 @@ The classes in `pyexasol/http_transport.py` are thin wrappers around the new bui
 * #474: Added links to import/export parameters in user guide for all callback variants
 * #395: The import and export sections of the user guide now include code from the runnable examples instead of untested hand-written snippets.
 * #491: Split the user guide's examples page into sub-pages
+* #493: Split the user guide's API reference into sub-pages per class
