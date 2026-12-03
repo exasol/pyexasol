@@ -1,5 +1,5 @@
 """
-Prepare tables and data for other examples
+Create tables and data used by the other examples
 """
 
 import datetime

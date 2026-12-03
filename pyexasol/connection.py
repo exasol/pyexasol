@@ -667,7 +667,7 @@ class ExaConnection:
                 The ValueError exceptions would come from a check we provide via :func:`pyexasol.callback.check_export_to_parquet_directory_setting`.
                 The purpose of calling this check is to detect issues before executing code within the callback pattern, which uses three threads.
                 If a user has a different issue than we anticipated, it's possible one of the other three exceptions is tossed for this, as
-                discussed on `Importing and Exporting Data <https://exasol.github.io/pyexasol/master/user_guide/exploring_features/import_and_export/index.html>`__.
+                discussed on :ref:`importing_and_exporting_data`.
 
             query_or_table:
                 Source from which to export data. Can be one of:

@@ -28,13 +28,13 @@ Some basic preparation steps are required to see examples in action.
 
     .. code-block:: bash
 
-        python examples/a00_prepare.py
+        python examples/create_example_data.py
 
 That's all. Now, you may run examples in any order like common Python scripts, e.g.:
 
     .. code-block:: bash
 
-        python examples/a01_basic.py
+        python examples/features/basic_sql_operations/connect_and_query.py
 
 To run all of the examples, you can use this nox session:
 

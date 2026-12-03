@@ -7,7 +7,7 @@ This major release:
 if `with_column_names` was passed in the `export_params`, then it was interpreted as
 `True` regardless of what value was paired with it. In this version, this has been
 altered so that the expected value must be a boolean. For further information
-on the current usage, see the [export_params](https://exasol.github.io/pyexasol/master/user_guide/exploring_features/import_and_export/parameters.html#export-params)
+on the current usage, see the [export_params](https://exasol.github.io/pyexasol/master/user_guide/features/import_and_export/parameters.html#export-params)
 documentation.
 
 ## Bugfix

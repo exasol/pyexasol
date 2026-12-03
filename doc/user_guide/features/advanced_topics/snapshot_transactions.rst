@@ -24,4 +24,4 @@ If you want to read metadata without locks, and if strict transaction integrity 
 1. Open new connection with option ``snapshot_transactions=True``. Use this connection to read metadata from system views only.
 2. Open another connection in normal mode and use it for everything else.
 
-Please see ``c08_snapshot_transactions.py`` for a common locking scenario avoided by this feature.
+See the :ref:`Snapshot Transactions <snapshot_transactions_example>` example for a common locking scenario avoided by this feature.

@@ -36,5 +36,5 @@ Documentation of PyExasol
 
    user_guide/index
    developer_guide
-   api
+   api/index
    changes/changelog

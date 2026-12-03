@@ -3,7 +3,7 @@
 ## Summary
 
 This update adds a method to create prepared statements. For more details,
-check out their example usage on the [Examples](https://exasol.github.io/pyexasol/master/user_guide/exploring_features/examples.html#prepared-statements)
+check out their example usage on the [Examples](https://exasol.github.io/pyexasol/master/user_guide/examples/basic_sql_operations.html#prepared-statements)
 page of the User Guide.
 
 The `poetry.lock` was updated to handle vulnerable main & transitive dependencies.

@@ -23,7 +23,7 @@ jobs:
 
       - name: Set up Python & Poetry Environment
         id: set-up-python-and-poetry-environment
-        uses: exasol/python-toolbox/.github/actions/python-environment@v12
+        uses: exasol/python-toolbox/.github/actions/python-environment@v13
         with:
           python-version: "3.11"
           poetry-version: "2.3.0"

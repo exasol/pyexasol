@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python & Poetry Environment
-        uses: exasol/python-toolbox/.github/actions/python-environment@v12
+        uses: exasol/python-toolbox/.github/actions/python-environment@v13
         with:
           python-version: ${{ matrix.python_versions }}
           poetry-version: "2.3.0"
@@ -51,7 +51,7 @@ jobs:
         run: echo "127.0.0.1 exasol-test-database" | sudo tee -a /etc/hosts
 
       - name: Run test
-        run: poetry run -- python examples/_ssl_test.py
+        run: poetry run -- python -m examples._ssl_test
 
       - name: Stop test db
         run: poetry run -- nox -s db:stop

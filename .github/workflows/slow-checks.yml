@@ -13,7 +13,7 @@ jobs:
       contents: read
 
   run-integration-tests:
-    name: Run Integration Tests (Python-${{ matrix.python_versions }}, Exasol-${{ matrix.exasol_versions}})
+    name: Run Integration Tests (${{ matrix.suite.name }}, Python-${{ matrix.python_versions }}, Exasol-${{ matrix.exasol_versions}})
     needs:
       - build-matrix
     runs-on: "ubuntu-26.04"
@@ -26,6 +26,14 @@ jobs:
       matrix:
         python_versions: ${{ fromJson(needs.build-matrix.outputs.matrix).python_versions || fromJson(needs.build-matrix.outputs.matrix).minimum_python_version }}
         exasol_versions: ${{ fromJson(needs.build-matrix.outputs.matrix).exasol_versions }}
+        # The jobs differ only in which tests they select via the pytest marker
+        # expression. The "parquet_slow" tests run in their own job so they do not
+        # lengthen the others.
+        suite:
+          - name: regular
+            markers: "not parquet_slow"
+          - name: parquet-slow
+            markers: "parquet_slow"
     steps:
       - name: Check out Repository
         id: check-out-repository
@@ -35,7 +43,7 @@ jobs:
 
       - name: Set up Python & Poetry Environment
         id: set-up-python-and-poetry-environment
-        uses: exasol/python-toolbox/.github/actions/python-environment@v12
+        uses: exasol/python-toolbox/.github/actions/python-environment@v13
         with:
           python-version: ${{ matrix.python_versions }}
           poetry-version: "2.3.0"
@@ -47,14 +55,15 @@ jobs:
 
       - name: Run Integration Tests
         id: run-integration-tests
-        run: poetry run -- nox -s test:integration -- --coverage --db-version ${MATRIX_EXASOL_VERSIONS} --with-cert
+        run: poetry run -- nox -s test:integration -- --coverage --db-version ${MATRIX_EXASOL_VERSIONS} --with-cert -m "${MATRIX_MARKERS}"
         env:
           MATRIX_EXASOL_VERSIONS: ${{ matrix.exasol_versions }}
+          MATRIX_MARKERS: ${{ matrix.suite.markers }}
 
       - name: Upload Artifacts
         id: upload-artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-python${{ matrix.python_versions }}-exasol${{ matrix.exasol_versions }}-slow
+          name: coverage-python${{ matrix.python_versions }}-exasol${{ matrix.exasol_versions }}-slow-${{ matrix.suite.name }}
           path: .coverage
           include-hidden-files: true

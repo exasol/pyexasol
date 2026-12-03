@@ -91,7 +91,7 @@ def check_export_to_parquet_directory_setting(
     Python Container/parquet as the directory is not empty and existing_data_behavior
     is to error`. However, due to the three threads used in the underlying callback
     pattern, it is possible that another final exception would be raised, as
-    discussed on `Importing and Exporting Data <https://exasol.github.io/pyexasol/master/user_guide/exploring_features/import_and_export/index.html>`__.
+    discussed on :ref:`importing_and_exporting_data`.
     """
     dir_path = Path(dst)
     if not dir_path.exists():
