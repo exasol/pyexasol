@@ -65,8 +65,8 @@ The classes in `pyexasol/http_transport.py` are thin wrappers around the new bui
 * #394:
   * Moved `get_parquet_files` from `pyexasol/callback.py` to `pyexasol/transport/parquet/importer.py`, where `ensure_no_nested_columns` is also defined. The old import path still works but is deprecated.
   * `import_from_parquet()` now resolves the source files and checks them for nested columns before the transport starts.
-* #395:
-  * Moved the import and export examples to `examples/features/import_and_export/` and renamed them (e.g. `b01_pandas.py` is now `pandas_dataframe.py`, the parallel ones are in the `parallel/` subdirectory). Modernized them with context managers.
+* #395: Moved the import and export examples to `examples/features/import_and_export/` and renamed them (e.g. `b01_pandas.py` is now `pandas_dataframe.py`, the parallel ones are in the `parallel/` subdirectory). Modernized them with context managers.
+* #493: Moved the remaining examples into appropriate subdirectories of `examples/`
 
 ## Documentation
 
