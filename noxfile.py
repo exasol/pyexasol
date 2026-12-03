@@ -119,7 +119,8 @@ def run_examples(session: Session) -> None:
         for file in path.glob(pattern)
     ]
     # The example data must be created before any other example runs.
-    for file in [path / "create_example_data.py", *sorted(files)]:
+    all_files = [path / "create_example_data.py", *sorted(files)]
+    for file in all_files:
         try:
             module_parts = file.relative_to(path).with_suffix("").parts
             session.run(
@@ -130,6 +131,7 @@ def run_examples(session: Session) -> None:
         except Exception:
             errors.append(file.name)
 
+    print(f"Ran {len(all_files)} examples")
     if len(errors) > 0:
         escape_red = "\033[31m"
         print(escape_red + "Errors running examples:")
