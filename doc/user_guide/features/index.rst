@@ -1,7 +1,7 @@
-.. _exploring_features:
+.. _features:
 
-Exploring PyExasol's Features
-=============================
+Features
+========
 
 .. toctree::
     :maxdepth: 2
@@ -9,7 +9,6 @@ Exploring PyExasol's Features
     best_practices
     debugging_udf_script_output
     executing_sql_scripts
-    examples
     formatting_sql
     import_and_export/index
     advanced_topics/index

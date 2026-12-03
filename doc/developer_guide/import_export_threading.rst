@@ -2,7 +2,7 @@ Import and Export Threading
 ===========================
 
 The :doc:`user guide's import and export overview
-<../user_guide/exploring_features/import_and_export/index>` describes the
+<../user_guide/features/import_and_export/index>` describes the
 public behavior and links to further usage details. This page complements it
 with an implementation-oriented view of the threads and transport components
 behind callback-based ``IMPORT`` and ``EXPORT`` operations. The diagrams make
@@ -109,5 +109,5 @@ SQL thread fails first, it terminates the HTTP thread; the HTTP thread may then
 exit without an independent exception.
 
 For the public behavior and callback variants, see :doc:`the user guide
-<../user_guide/exploring_features/import_and_export/index>` and
-:doc:`HTTP Transport <../user_guide/exploring_features/import_and_export/http_transport>`.
+<../user_guide/features/import_and_export/index>` and
+:doc:`HTTP Transport <../user_guide/features/import_and_export/http_transport>`.
