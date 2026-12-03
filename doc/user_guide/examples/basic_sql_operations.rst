@@ -30,7 +30,7 @@ Custom Data Type Mapper
     :caption: apply custom data type mapper for fetching
 
 Query Formatting
-+++++++++++++++
+++++++++++++++++
 
 .. literalinclude:: ../../../examples/features/basic_sql_operations/query_formatting.py
     :language: python
