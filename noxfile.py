@@ -113,13 +113,13 @@ def run_examples(session: Session) -> None:
     files = [
         file
         for pattern in (
-            "a00_prepare.py",
             "features/**/*.py",
             "getting_started/*.py",
         )
         for file in path.glob(pattern)
     ]
-    for file in sorted(files):
+    # The example data must be created before any other example runs.
+    for file in [path / "create_example_data.py", *sorted(files)]:
         try:
             module_parts = file.relative_to(path).with_suffix("").parts
             session.run(

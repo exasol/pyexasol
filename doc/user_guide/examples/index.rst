@@ -28,7 +28,7 @@ Some basic preparation steps are required to see examples in action.
 
     .. code-block:: bash
 
-        python examples/a00_prepare.py
+        python examples/create_example_data.py
 
 That's all. Now, you may run examples in any order like common Python scripts, e.g.:
 
