@@ -55,9 +55,10 @@ class StartDB:
 
     @hookimpl
     def pre_integration_tests_hook(self, session, config, context):
-        port = context.get("port", DEFAULT_PORT)
-        db_version = context.get("db_version", DEFAULT_DB_VERSION)
-        start_test_db(session=session, port=port, db_version=db_version)
+        # Since exasol-toolbox 13.0.0, `context` is an `ArgparseResults` and no longer
+        # a dictionary: the parsed session arguments are in `context.known`.
+        db_version = getattr(context.known, "db_version", DEFAULT_DB_VERSION)
+        start_test_db(session=session, port=DEFAULT_PORT, db_version=db_version)
 
 
 class StopDB:
