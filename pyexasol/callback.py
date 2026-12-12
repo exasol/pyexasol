@@ -289,6 +289,17 @@ def import_from_polars(
     elif not isinstance(src, polars.DataFrame):
         raise ValueError("Data source is not polars.DataFrame or polars.LazyFrame")
 
+    # Exasol timestamps have no offset. Preserve the instant before formatting.
+    zoned = [
+        column.dt.convert_time_zone("UTC")
+        for column in src.get_columns()
+        if isinstance(column.dtype, polars.Datetime) and column.dtype.time_zone
+    ]
+    if zoned:
+        src = src.with_columns(zoned)
+
+    kwargs.setdefault("date_format", "%Y-%m-%d")
+    kwargs.setdefault("datetime_format", "%Y-%m-%d %H:%M:%S%.6f")
     return src.write_csv(pipe, include_header=False, **kwargs)
 
 
