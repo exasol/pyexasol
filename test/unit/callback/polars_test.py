@@ -32,3 +32,18 @@ def test_import_respects_custom_formats():
     import_from_polars(pipe, frame, date_format="%d/%m/%Y", datetime_format="%H:%M")
 
     assert pipe.getvalue() == b"01/03/2024,12:34\n"
+
+
+@pytest.mark.polars
+@pytest.mark.parametrize("lazy", [False, True])
+def test_import_nanoseconds_in_session_zone(lazy):
+    frame = pl.DataFrame({"ts": [123456789]}).with_columns(
+        pl.col("ts").cast(pl.Datetime("ns", "UTC"))
+    )
+    pipe = BytesIO()
+
+    import_from_polars(
+        pipe, frame.lazy() if lazy else frame, target_time_zone="Europe/Berlin"
+    )
+
+    assert pipe.getvalue() == b"1970-01-01 01:00:00.123456789\n"

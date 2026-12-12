@@ -289,17 +289,22 @@ def import_from_polars(
     elif not isinstance(src, polars.DataFrame):
         raise ValueError("Data source is not polars.DataFrame or polars.LazyFrame")
 
-    # Exasol timestamps have no offset. Preserve the instant before formatting.
+    # LTZ imports interpret offset-free values in the session time zone.
+    zone = kwargs.pop("target_time_zone", "UTC")
+    timestamps = [
+        column for column in src.get_columns() if isinstance(column.dtype, polars.Datetime)
+    ]
     zoned = [
-        column.dt.convert_time_zone("UTC")
-        for column in src.get_columns()
-        if isinstance(column.dtype, polars.Datetime) and column.dtype.time_zone
+        column.dt.convert_time_zone(zone)
+        for column in timestamps
+        if column.dtype.time_zone
     ]
     if zoned:
         src = src.with_columns(zoned)
 
     kwargs.setdefault("date_format", "%Y-%m-%d")
-    kwargs.setdefault("datetime_format", "%Y-%m-%d %H:%M:%S%.6f")
+    precision = 9 if any(c.dtype.time_unit == "ns" for c in timestamps) else 6
+    kwargs.setdefault("datetime_format", f"%Y-%m-%d %H:%M:%S%.{precision}f")
     return src.write_csv(pipe, include_header=False, **kwargs)
 
 
