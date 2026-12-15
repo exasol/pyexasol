@@ -42,14 +42,12 @@ pproxy = _start_pproxy("http://:8562/")
 time.sleep(1)
 
 # http_proxy routes the HTTP transport through the local proxy
-C = connect(
+with connect(
     http_proxy="http://localhost:8562",
-)
+) as C:
+    stmt = C.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")
+    printer.pprint(stmt.fetchall())
 
-stmt = C.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")
-printer.pprint(stmt.fetchall())
-
-C.close()
 pproxy.terminate()
 
 
@@ -58,12 +56,10 @@ pproxy = _start_pproxy("http://:8562/#my_user:secret_pass")
 time.sleep(1)
 
 # Proxy credentials are passed as part of the http_proxy URL
-C = connect(
+with connect(
     http_proxy="http://my_user:secret_pass@localhost:8562",
-)
+) as C:
+    stmt = C.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")
+    printer.pprint(stmt.fetchall())
 
-stmt = C.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")
-printer.pprint(stmt.fetchall())
-
-C.close()
 pproxy.terminate()
