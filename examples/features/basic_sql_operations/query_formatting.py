@@ -5,25 +5,19 @@ Format values and identifiers using query_params and pyexasol formatter
 import pprint
 
 import examples._config as config
-import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=40)
 
 # Basic connect
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C = connect()
 
 # SQL with formatting
 params = {
     "random_value": "abc",
     "null_value": None,
     "table_name_1": "users",
-    "table_name_2": (config.schema, "PAYMENTS"),
+    "table_name_2": (config.SCHEMA, "PAYMENTS"),
     "user_rating": "0.5",
     "user_score": 1e1,
     "is_female": "TRUE",

@@ -5,19 +5,13 @@ No SQL lock-free metadata requests introduced in Exasol 7.0, WebSocket protocol 
 import pprint
 import sys
 
-import examples._config as config
 import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
 
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C = connect()
 
 if C.protocol_version() < pyexasol.PROTOCOL_V2:
     print("Actual protocol version is less than 2, skipping meta_nosql checks")

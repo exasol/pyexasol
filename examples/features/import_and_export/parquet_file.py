@@ -9,21 +9,7 @@ import tempfile
 
 from pyarrow import parquet as pq
 
-import examples._config as config
-import pyexasol
-
-
-def connect() -> pyexasol.ExaConnection:
-    # Connect with compression enabled
-    return pyexasol.connect(
-        dsn=config.dsn,
-        user=config.user,
-        password=config.password,
-        schema=config.schema,
-        compression=True,
-        websocket_sslopt=config.websocket_sslopt,
-    )
-
+from examples._config import connect
 
 with tempfile.TemporaryDirectory() as directory_path:
 
@@ -31,7 +17,7 @@ with tempfile.TemporaryDirectory() as directory_path:
     # The data is transferred as CSV, so BOOLEAN columns are exported as 1/0 and read as
     # int64 by default. The native Parquet import (Exasol 2026.1.0 and newer) rejects
     # int64 for BOOLEAN columns, so we export booleans as true/false to get a bool column.
-    with connect() as C:
+    with connect(compression=True) as C:
         C.export_to_parquet(
             dst=directory_path,
             query_or_table="users",
@@ -45,7 +31,7 @@ with tempfile.TemporaryDirectory() as directory_path:
 
     print(f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s")
 
-    with connect() as C:
+    with connect(compression=True) as C:
         # Prepare empty table for import. The native Parquet import (Exasol 2026.1.0 and
         # newer) does not convert between types, e.g. a Parquet double cannot be imported
         # into a DECIMAL column. As the CSV-based export yields doubles for DECIMAL(10,5),
@@ -74,7 +60,7 @@ with tempfile.TemporaryDirectory() as directory_path:
     # Pass native=False to use the callback-based import instead, which converts types
     # through CSV. See import_from_parquet() for all differences.
     # Import from temporary directory with a local parquet file into an Exasol table
-    with connect() as C:
+    with connect(compression=True) as C:
         C.import_from_parquet(source=filepath_glob, table="users_copy")
 
         imported_rows = C.execute("SELECT COUNT(*) FROM users_copy").fetchval()
@@ -83,7 +69,7 @@ with tempfile.TemporaryDirectory() as directory_path:
 
     # Export from SQL query
     basename_template = "second-export_{i}.parquet"
-    with connect() as C:
+    with connect(compression=True) as C:
         C.export_to_parquet(
             dst=directory_path,
             query_or_table="SELECT user_id, user_name FROM users WHERE user_id >= 5000",

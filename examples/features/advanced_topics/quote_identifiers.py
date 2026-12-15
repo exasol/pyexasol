@@ -5,21 +5,15 @@ Major cases when 'quote_ident' connection option takes effect
 import pprint
 
 import examples._config as config
-import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
-# Basic connect
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    quote_ident=True,
-    websocket_sslopt=config.websocket_sslopt,
-)
+# quote_ident=True wraps identifiers in double quotes so case is preserved
+C = connect(schema="", quote_ident=True)
 
 # Open schema
-C.open_schema(config.schema)
+C.open_schema(config.SCHEMA)
 
 # Export from table name with lower case characters
 pd = C.export_to_pandas("camelCaseTable")
@@ -43,7 +37,7 @@ cols = C.ext.get_columns_sql(
 )
 printer.pprint(cols)
 
-cols = C.ext.get_columns((config.schema, "camelCaseTable"))
+cols = C.ext.get_columns((config.SCHEMA, "camelCaseTable"))
 printer.pprint(cols)
 
 cols = C.ext.get_sys_columns("camelCaseTable")
