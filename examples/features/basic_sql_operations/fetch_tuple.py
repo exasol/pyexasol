@@ -8,7 +8,7 @@ from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
-# Basic connect (default mapper)
+# Use default mapper
 with connect() as C:
     # Fetch tuples row-by-row as iterator
     stmt = C.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")
