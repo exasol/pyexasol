@@ -64,13 +64,6 @@ Abort Query
     :language: python
     :caption: abort running query from a separate thread
 
-Context Manager
-+++++++++++++++
-
-.. literalinclude:: ../../../examples/features/basic_sql_operations/context_manager.py
-    :language: python
-    :caption: use WITH clause for ExaConnection and ExaStatement objects
-
 Insert Multiple Rows
 ++++++++++++++++++++
 
