@@ -9,9 +9,6 @@ from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=40)
 
-# Basic connect
-C = connect()
-
 # SQL with formatting
 params = {
     "random_value": "abc",
@@ -40,6 +37,7 @@ query = """
     LIMIT {limit!d}
 """
 
-stmt = C.execute(query, params)
-print(stmt.query)
-printer.pprint(stmt.fetchall())
+with connect() as C:
+    stmt = C.execute(query, params)
+    print(stmt.query)
+    printer.pprint(stmt.fetchall())
