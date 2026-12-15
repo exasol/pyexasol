@@ -3,6 +3,7 @@ import time
 
 import examples._config as config
 import pyexasol
+from examples._config import connect
 
 SLEEP_TIMEOUT = 5
 QUERY_TIMEOUT = 10
@@ -22,15 +23,10 @@ class TEST_JAVA {
 def wait_for_connection():
     while True:
         try:
-            connection = pyexasol.connect(
-                dsn=config.dsn,
-                user=config.user,
-                password=config.password,
-                query_timeout=QUERY_TIMEOUT,
-                websocket_sslopt=config.websocket_sslopt,
-            )
+            # No schema yet, because this call creates it
+            connection = connect(schema="", query_timeout=QUERY_TIMEOUT)
             connection.execute(
-                "CREATE SCHEMA IF NOT EXISTS {schema!i}", {"schema": config.schema}
+                "CREATE SCHEMA IF NOT EXISTS {schema!i}", {"schema": config.SCHEMA}
             )
 
             return
@@ -42,14 +38,8 @@ def wait_for_connection():
 def wait_for_java():
     while True:
         try:
-            connection = pyexasol.connect(
-                dsn=config.dsn,
-                user=config.user,
-                password=config.password,
-                schema=config.schema,
-                query_timeout=QUERY_TIMEOUT,
-                websocket_sslopt=config.websocket_sslopt,
-            )
+            # Query timeout, so a hanging check does not block the wait loop
+            connection = connect(query_timeout=QUERY_TIMEOUT)
 
             connection.execute(TEST_JAVA_UDF)
             connection.execute("SELECT test_java(true)")

@@ -6,20 +6,13 @@ import decimal
 import pprint
 from typing import Any
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 from pyexasol.data_types import convert_websocket_to_python
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
 # Basic connect
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C = connect()
 
 edge_cases: list[dict[str, Any]] = [
     # Biggest values
@@ -121,15 +114,7 @@ print(f"Query length: {len(stmt.query)}")
 print(f"Result column length: {len(stmt.fetchone()[0])}")
 
 # Very large query with compression
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    compression=True,
-    encryption=True,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C = connect(compression=True, encryption=True)
 
 stmt = C.execute(
     "SELECT {val1} AS val1, {val2} AS val2, {val3} AS val3, {val4} AS val4, {val5} AS val5",

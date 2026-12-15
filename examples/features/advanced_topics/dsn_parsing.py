@@ -4,20 +4,16 @@ Demonstration of DSN (Connection string) expansion and related exceptions
 
 import pprint
 
-import examples._config as config
 import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
 
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
+# verbose_error=False omits the additional information normally shown on errors
+C = connect(
     verbose_error=False,
     encryption=True,
-    websocket_sslopt=config.websocket_sslopt,
 )
 
 print("IP range with custom port: ")

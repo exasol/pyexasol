@@ -4,20 +4,12 @@ Fetch rows as dictionaries
 
 import pprint
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
 # Basic connect (default mapper)
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    fetch_dict=True,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C = connect(fetch_dict=True)
 
 # Fetch tuples row-by-row as iterator
 stmt = C.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")

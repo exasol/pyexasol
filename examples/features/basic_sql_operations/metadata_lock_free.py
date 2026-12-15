@@ -4,19 +4,12 @@ Lock-free metadata requests
 
 import pprint
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
 
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C = connect()
 
 # Get columns without executing SQL query
 columns = C.meta.sql_columns("SELECT a.*, a.user_id + 1 AS next_user_id FROM users a")

@@ -6,21 +6,13 @@ import decimal
 import pprint
 from typing import Any
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 from pyexasol.data_types import convert_websocket_to_python
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
 # Basic connect
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    json_lib="orjson",
-    websocket_sslopt=config.websocket_sslopt,
-)
+C = connect(json_lib="orjson")
 
 edge_cases: list[dict[str, Any]] = [
     # Biggest values

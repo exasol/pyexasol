@@ -7,9 +7,9 @@ EXPORT into multiple independent processes running in parallel
 import multiprocessing
 import pprint
 
-import examples._config as config
 import pyexasol
 import pyexasol.callback as cb
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
@@ -52,13 +52,7 @@ if __name__ == "__main__":
     pool = []
     exa_address_list = []
 
-    with pyexasol.connect(
-        dsn=config.dsn,
-        user=config.user,
-        password=config.password,
-        schema=config.schema,
-        websocket_sslopt=config.websocket_sslopt,
-    ) as C:
+    with connect() as C:
         for n in C.get_nodes(pool_size):
             proc = ExportProc(n)
             proc.start()

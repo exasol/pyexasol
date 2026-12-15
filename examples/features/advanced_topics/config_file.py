@@ -34,10 +34,10 @@ with tempfile.TemporaryDirectory() as tempdir:
     # Another option includes reading from a secret store, e.g. the `keyring` package
     # or your platform's secret manager.
     local_config: dict[str, Any] = {
-        "dsn": config.dsn,
-        "user": config.user,
-        "password": config.password,
-        "schema": config.schema,
+        "dsn": config.DSN,
+        "user": config.USER,
+        "password": config.PASSWORD,
+        "schema": config.SCHEMA,
         "compression": True,
         "encryption": True,
         "socket_timeout": 20,
@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as tempdir:
 
     # Open connection using config file
     C = pyexasol.connect_local_config(
-        "test1", config_path=handle.name, websocket_sslopt=config.websocket_sslopt
+        "test1", config_path=handle.name, websocket_sslopt=config.WEBSOCKET_SSLOPT
     )
 
     # Basic query
