@@ -1,13 +1,6 @@
 Basic SQL Operations
 ====================
 
-Basic Query
-+++++++++++
-
-.. literalinclude:: ../../../examples/features/basic_sql_operations/connect_and_query.py
-    :language: python
-    :caption: minimal code to create connection and run query
-
 Fetching Tuples
 +++++++++++++++
 

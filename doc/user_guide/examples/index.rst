@@ -34,7 +34,7 @@ That's all. Now, you may run examples in any order like common Python scripts, e
 
     .. code-block:: bash
 
-        python examples/features/basic_sql_operations/connect_and_query.py
+        python examples/getting_started/basic_query.py
 
 To run all of the examples, you can use this nox session:
 
