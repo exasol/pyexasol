@@ -6,14 +6,10 @@ These examples cover two kinds of import and export:
 - **Passing data:** pass data to and from ready-made targets and sources, such as a file or a DataFrame.
 - **Using custom code:** use custom code, such as callback functions or parallel processes, to control how the data is transferred.
 
-The examples connect with a small helper, ``connect()``, which is imported from
-``examples/_config.py``. Replace the connection arguments with your own, see
-:ref:`configuration`. The statements that need the connection are inside the ``with``
-block.
+.. note::
 
-.. literalinclude:: ../../../../examples/_config.py
-    :language: python
-    :start-at: def connect(
+   The examples need the example data from :ref:`example_preparation` and the
+   connection helper described in :ref:`example_connect`.
 
 .. toctree::
     :maxdepth: 1
