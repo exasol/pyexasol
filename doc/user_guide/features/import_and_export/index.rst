@@ -5,9 +5,10 @@ Importing and Exporting
 
 .. toctree::
     :maxdepth: 2
+    :caption: CSV
 
-    parameters
-    http_transport
+    csv/parameters
+    csv/http_transport
 
 
 PyExasol provides many :ref:`variants` to import data to and export

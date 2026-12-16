@@ -1,7 +1,7 @@
 .. _parameters:
 
-Exasol Parameters
-=================
+Import and Export Parameters
+============================
 
 * The :ref:`export_params`, are defined for all ``export_to_*`` :ref:`Variants`
   to generate the ``EXPORT`` statement.
@@ -141,22 +141,22 @@ Available values
 
 Some parameters support an enumeration of specific values.
 
-.. literalinclude:: ../../../../pyexasol/query_builders/csv/builders.py
+.. literalinclude:: ../../../../../pyexasol/query_builders/csv/builders.py
    :caption: Available values for representing boolean values
    :language: python
    :pyobject: BooleanRepresentation
 
-.. literalinclude:: ../../../../pyexasol/query_builders/csv/builders.py
+.. literalinclude:: ../../../../../pyexasol/query_builders/csv/builders.py
    :caption: Available values for delimiters
    :language: python
    :pyobject: Delimit
 
-.. literalinclude:: ../../../../pyexasol/query_builders/csv/builders.py
+.. literalinclude:: ../../../../../pyexasol/query_builders/csv/builders.py
    :caption: Available values for file formats
    :language: python
    :pyobject: FileFormat
 
-.. literalinclude:: ../../../../pyexasol/query_builders/csv/builders.py
+.. literalinclude:: ../../../../../pyexasol/query_builders/csv/builders.py
    :caption: Available values for trimming values
    :language: python
    :pyobject: Trim
