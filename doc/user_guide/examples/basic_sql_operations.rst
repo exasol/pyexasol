@@ -22,6 +22,8 @@ Custom Data Type Mapper
     :language: python
     :caption: apply custom data type mapper for fetching
 
+.. _query_formatting_example:
+
 Query Formatting
 ++++++++++++++++
 

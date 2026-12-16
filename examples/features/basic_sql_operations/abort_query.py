@@ -27,14 +27,13 @@ class QueryThread(threading.Thread):
             print(e.message)
 
 
-C = connect()
+with connect() as C:
+    # Start query thread
+    query_thread = QueryThread(C)
+    query_thread.start()
 
-# Start query thread
-query_thread = QueryThread(C)
-query_thread.start()
+    # Abort query after 1 second
+    time.sleep(1)
+    C.abort_query()
 
-# Abort query after 1 second
-time.sleep(1)
-C.abort_query()
-
-query_thread.join()
+    query_thread.join()

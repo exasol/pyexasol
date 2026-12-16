@@ -14,8 +14,6 @@ insert_q = "INSERT INTO edge_case VALUES ({dec36_0!d}, {dec36_36!d}, {dbl!f}, {b
 
 select_q = "SELECT dec36_0, dec36_36, dbl, bl, dt, ts, var100, LENGTH(var2000000) AS len_var FROM edge_case"
 
-
-# Basic connect
 with connect(json_lib="orjson") as C:
     C.execute("TRUNCATE TABLE edge_case")
 
