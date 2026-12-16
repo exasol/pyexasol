@@ -12,10 +12,10 @@ USERS_QUERY = "SELECT * FROM users ORDER BY user_id LIMIT 5"
 
 with closing(
     dbapi2.connect(
-        dsn=config.dsn,
-        username=config.user,
-        password=config.password,
-        schema=config.schema,
+        dsn=config.DSN,
+        username=config.USER,
+        password=config.PASSWORD,
+        schema=config.SCHEMA,
         autocommit=False,
         certificate_validation=False,
     )

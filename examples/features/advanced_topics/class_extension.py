@@ -59,12 +59,12 @@ class CustomExaConnection(pyexasol.ExaConnection):
 
 
 custom_conn = CustomExaConnection(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
+    dsn=config.DSN,
+    user=config.USER,
+    password=config.PASSWORD,
+    schema=config.SCHEMA,
     custom_param="test custom param!",
-    websocket_sslopt=config.websocket_sslopt,
+    websocket_sslopt=config.WEBSOCKET_SSLOPT,
 )
 
 stmt = custom_conn.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")
@@ -101,11 +101,11 @@ class NamedTupleExaConnection(pyexasol.ExaConnection):
 
 
 named_tuple_conn = NamedTupleExaConnection(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
+    dsn=config.DSN,
+    user=config.USER,
+    password=config.PASSWORD,
+    schema=config.SCHEMA,
+    websocket_sslopt=config.WEBSOCKET_SSLOPT,
 )
 named_tuple_stmt = named_tuple_conn.execute(
     "SELECT * FROM users ORDER BY user_id LIMIT 5"

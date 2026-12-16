@@ -10,9 +10,9 @@ Compression and encryption are enabled in this example
 import multiprocessing
 import pprint
 
-import examples._config as config
 import pyexasol
 import pyexasol.callback as cb
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
@@ -72,15 +72,7 @@ if __name__ == "__main__":
     exa_address_export = []
     exa_address_import = []
 
-    with pyexasol.connect(
-        dsn=config.dsn,
-        user=config.user,
-        password=config.password,
-        schema=config.schema,
-        compression=True,
-        encryption=True,
-        websocket_sslopt=config.websocket_sslopt,
-    ) as C:
+    with connect(compression=True, encryption=True) as C:
         C.execute("TRUNCATE TABLE payments_copy")
 
         for i in C.get_nodes(pool_size):

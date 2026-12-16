@@ -49,15 +49,14 @@ to parallelize importing or exporting data.
     SQL thread when the exception was caught. Thus, between runs, you might
     catch between 1 to 2 sub-exceptions.
 
-The examples on this page connect with a small helper, ``connect()``, which is defined at
-the top of each example file. Replace the connection arguments with your own, see
-:ref:`configuration`. The statements that need the connection are inside the ``with``
-block.
+The examples on this page connect with a small helper, ``connect()``, which is
+imported from ``examples/_config.py``. Replace the connection arguments with your own,
+see :ref:`configuration`. The statements that need the connection are inside the
+``with`` block.
 
-.. literalinclude:: ../../../../examples/features/import_and_export/file.py
+.. literalinclude:: ../../../../examples/_config.py
     :language: python
-    :start-at: def connect()
-    :end-before: # Prepare empty table
+    :start-at: def connect(
 
 .. _variants:
 

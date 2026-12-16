@@ -9,7 +9,7 @@ import random
 import string
 
 import examples._config as config
-import pyexasol
+from examples._config import connect
 from pyexasol import ExaTimeDelta
 
 bool_values = [True, False]
@@ -66,20 +66,15 @@ def random_ts():
     return datetime.datetime.combine(date, time)
 
 
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    autocommit=False,
-    websocket_sslopt=config.websocket_sslopt,
-)
+# No schema yet, because this script creates it
+C = connect(schema="", autocommit=False)
 
 # Ensure desired format for timestamps, regardless of SYSTEM settings
 C.execute(f"ALTER SESSION SET NLS_TIMESTAMP_FORMAT='YYYY-MM-DD HH24:MI:SS.FF6'")
 
 # Create schema if not exist and open it
-C.execute("CREATE SCHEMA IF NOT EXISTS {schema!i}", {"schema": config.schema})
-C.open_schema(config.schema)
+C.execute("CREATE SCHEMA IF NOT EXISTS {schema!i}", {"schema": config.SCHEMA})
+C.open_schema(config.SCHEMA)
 
 C.execute("""
     CREATE OR REPLACE TABLE users

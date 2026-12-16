@@ -29,13 +29,13 @@ class ExaConnectionVerbose(pyexasol.ExaConnection):
 
 def run_test():
     C = ExaConnectionVerbose(
-        dsn=config.dsn,
-        user=config.user,
-        password=config.password,
-        schema=config.schema,
+        dsn=config.DSN,
+        user=config.USER,
+        password=config.PASSWORD,
+        schema=config.SCHEMA,
         debug=False,
         fetch_size_bytes=1024,
-        websocket_sslopt=config.websocket_sslopt,
+        websocket_sslopt=config.WEBSOCKET_SSLOPT,
     )
 
     # Execute statement, read some data
@@ -54,13 +54,13 @@ def run_test():
     print("Collect call 1 finish")
 
     C = ExaConnectionVerbose(
-        dsn=config.dsn,
-        user=config.user,
-        password=config.password,
-        schema=config.schema,
+        dsn=config.DSN,
+        user=config.USER,
+        password=config.PASSWORD,
+        schema=config.SCHEMA,
         debug=False,
         fetch_size_bytes=1024,
-        websocket_sslopt=config.websocket_sslopt,
+        websocket_sslopt=config.WEBSOCKET_SSLOPT,
     )
 
     st = C.execute("SELECT * FROM users")

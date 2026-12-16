@@ -1,13 +1,6 @@
 Basic SQL Operations
 ====================
 
-Basic Query
-+++++++++++
-
-.. literalinclude:: ../../../examples/features/basic_sql_operations/connect_and_query.py
-    :language: python
-    :caption: minimal code to create connection and run query
-
 Fetching Tuples
 +++++++++++++++
 
@@ -63,13 +56,6 @@ Abort Query
 .. literalinclude:: ../../../examples/features/basic_sql_operations/abort_query.py
     :language: python
     :caption: abort running query from a separate thread
-
-Context Manager
-+++++++++++++++
-
-.. literalinclude:: ../../../examples/features/basic_sql_operations/context_manager.py
-    :language: python
-    :caption: use WITH clause for ExaConnection and ExaStatement objects
 
 Insert Multiple Rows
 ++++++++++++++++++++

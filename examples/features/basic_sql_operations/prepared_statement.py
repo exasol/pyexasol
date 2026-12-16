@@ -2,19 +2,11 @@
 Use prepared statements for INSERT and SELECT queries
 """
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 
 table_name = "PREPARED_STMT_EXAMPLE"
 
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-    autocommit=False,
-)
+C = connect(autocommit=False)
 
 try:
     C.execute(f"""

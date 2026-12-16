@@ -7,8 +7,7 @@ import subprocess
 import sys
 import time
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 
 PPROXY_COMPAT_BOOTSTRAP = (
     "import asyncio\n"
@@ -42,13 +41,9 @@ printer = pprint.PrettyPrinter(indent=4, width=140)
 pproxy = _start_pproxy("http://:8562/")
 time.sleep(1)
 
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
+# http_proxy routes the HTTP transport through the local proxy
+C = connect(
     http_proxy="http://localhost:8562",
-    websocket_sslopt=config.websocket_sslopt,
 )
 
 stmt = C.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")
@@ -62,13 +57,9 @@ pproxy.terminate()
 pproxy = _start_pproxy("http://:8562/#my_user:secret_pass")
 time.sleep(1)
 
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
+# Proxy credentials are passed as part of the http_proxy URL
+C = connect(
     http_proxy="http://my_user:secret_pass@localhost:8562",
-    websocket_sslopt=config.websocket_sslopt,
 )
 
 stmt = C.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")

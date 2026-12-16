@@ -79,3 +79,26 @@ def test_select(edge_case_ddl, multiple_connection_factory, edge_cases, json_lib
     actual = set(connection.execute(select_stmt).fetchall())
 
     assert actual == expected
+
+
+@pytest.mark.json
+@pytest.mark.parametrize("json_lib", ["orjson", "ujson", "rapidjson"])
+def test_select_max_length_varchar(
+    edge_case_ddl, multiple_connection_factory, edge_cases, json_lib
+):
+    connection = multiple_connection_factory(json_lib)
+
+    insert_stmt = (
+        "INSERT INTO edge_case VALUES"
+        "({DEC36_0!d}, {DEC36_36!d}, {DBL!f}, {BL}, {DT}, {TS}, {VAR100}, {VAR2000000})"
+    )
+    for edge_case in edge_cases.values():
+        connection.execute(insert_stmt, edge_case)
+
+    expected = {case["VAR2000000"] for case in edge_cases.values()}
+    actual = {
+        row[0]
+        for row in connection.execute("SELECT VAR2000000 FROM EDGE_CASE").fetchall()
+    }
+
+    assert actual == expected

@@ -6,18 +6,11 @@ import json
 import pprint
 import sys
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C = connect()
 
 C.execute("ALTER SESSION SET QUERY_CACHE = 'OFF'")
 C.execute("ALTER SESSION SET PROFILE = 'ON'")

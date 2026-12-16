@@ -57,6 +57,10 @@ First Steps
 For a user's first steps, it is recommended to try out running basic queries and exporting data from an Exasol table well-known Python packages, like pandas or polars.
 
 .. note::
+    Before running these examples, complete the preparation steps in :ref:`examples`,
+    including creating the example data.
+
+.. note::
     These examples are written assuming a newly installed or otherwise safe-to-test
     Exasol database. If that is not the case, it is recommended, in particular with the
     export examples, to check the :ref:`API` and your to-be-queried table to ensure that

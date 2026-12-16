@@ -4,19 +4,13 @@ INSERT multiple rows using prepared statements
 
 import pprint
 
-import examples._config as config
 import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
 
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C = connect()
 
 # Insert from list
 C.execute("TRUNCATE TABLE users_copy")

@@ -5,46 +5,29 @@ Explanations about locks: https://exasol.my.site.com/s/article/WAIT-FOR-COMMIT-o
 
 import pprint
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
 # First connection, read first table, update second table
-C1 = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C1 = connect()
 C1.set_autocommit(False)
 
 C1.execute("SELECT * FROM TAB1")
 C1.execute("INSERT INTO TAB2 VALUES (1)")
 
 # Second connection, update first table
-C2 = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C2 = connect()
 C2.set_autocommit(False)
 
 C2.execute("INSERT INTO TAB1 VALUES(1)")
 C2.commit()
 
 # Third connection, read second table
-C3 = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
+# snapshot_transactions=True avoids waiting for locks held by other sessions
+C3 = connect(
     snapshot_transactions=True,
     debug=True,
-    websocket_sslopt=config.websocket_sslopt,
 )
 
 # Exasol locks on this query without snapshot transactions

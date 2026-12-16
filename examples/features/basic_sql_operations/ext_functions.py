@@ -5,20 +5,12 @@ Metadata functions are deprecated in favor of new "meta"-functions
 
 import pprint
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
-# Basic connect
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    lower_ident=True,
-    websocket_sslopt=config.websocket_sslopt,
-)
+# lower_ident=True returns identifiers in lower case
+C = connect(lower_ident=True)
 
 cols = C.ext.get_columns("users")
 printer.pprint(cols)

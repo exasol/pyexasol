@@ -2,18 +2,10 @@
 Transactions
 """
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 
 # Connect with autocommit OFF
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    autocommit=False,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C = connect(autocommit=False)
 
 # Another way to change autocommit after connection
 C.set_autocommit(False)
