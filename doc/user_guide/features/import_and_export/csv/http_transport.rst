@@ -1,4 +1,4 @@
-.. _http_transport:
+.. _csv_http_transport:
 
 HTTP Transport
 ==============
@@ -28,7 +28,7 @@ Parallel
 .. note::
     Please check out the documentation :ref:`pyexasol_parallelism` for PyExasol.
 
-It is possible to run :ref:`http_transport` in parallel. The workload may be
+It is possible to run :ref:`csv_http_transport` in parallel. The workload may be
 distributed across multiple CPU cores and even across multiple servers.
 
 Overview of How it Works

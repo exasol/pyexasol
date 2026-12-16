@@ -5,50 +5,19 @@ Importing and Exporting
 
 .. toctree::
     :maxdepth: 2
-    :caption: CSV
 
-    csv/parameters
-    csv/http_transport
+    csv/index
 
 
-PyExasol provides many :ref:`variants` to import data to and export
-data from an Exasol database. To provide a consistent API, these variant have simple
-interfaces that follow the same pattern:
+PyExasol provides many :ref:`variants` to import data to and export data from an Exasol
+database. They are meant for bulk transfers of large data sets, where fetching or
+inserting row by row through the connection would be too slow. Each variant is a
+ready-made wrapper for a common source or target such as a file, a list, pandas, polars
+or Parquet. For any other source or target, you can supply your own custom callback.
 
-* utilize the same inputs for generating the ``IMPORT`` and ``EXPORT`` statements.
-  See :ref:`parameters`.
-* use the :ref:`http_transport` to reduce the fetching overhead associated with large
-  data sets.
-* when the functionality of an external API is used (e.g. pandas), the variant will have
-  an argument ``callback_params`` so that a user can define custom parameters to the
-  required transformation function.
-
-For more advanced users, check out the documentation on :ref:`http_transport_parallel`
-to parallelize importing or exporting data.
-
-.. warning::
-
-   The :ref:`variants` for importing and exporting data in Exasol are built on a
-   shared callback pattern involving three concurrent Python threads:
-
-    #. Main Thread: The caller of ``import_*`` or ``export_*``, which processes data from that pipe.
-    #. HTTP Thread: Consumes the HTTP[S] stream from the database and writes it to a pipe.
-    #. SQL Thread: Executes the actual SQL ``IMPORT`` or ``EXPORT`` statement against the DB.
-
-    **Error Handling**
-    Because these threads are interdependent, a failure in one typically triggers
-    secondary exceptions in the others. Since PyExasol version 2.1.0, the library
-    monitors all three sources for exceptions. Any caught exceptions are bundled into a
-    custom exception (:class:`pyexasol.exceptions.ExaImportError` or
-    :class:`pyexasol.exceptions.ExaExportError`), which also displays the tracebacks.
-
-    :octicon:`alert`
-    **Variable Error Messages**: Depending on the exact timing of the failure and the
-    specific binary packages in use (which may introduce their own internal threading),
-    the reported error messages may vary between executions of the same failing task.
-    For instance, an error in the callback function may or may not propagate to the
-    SQL thread when the exception was caught. Thus, between runs, you might
-    catch between 1 to 2 sub-exceptions.
+Under the hood, all variants except the :ref:`native Parquet import
+<native_parquet_import>` stream CSV data between Python and Exasol over an HTTP
+transport, see :ref:`csv_streaming`.
 
 The examples on this page connect with a small helper, ``connect()``, which is
 imported from ``examples/_config.py``. Replace the connection arguments with your own,
@@ -210,6 +179,14 @@ See :meth:`pyexasol.ExaConnection.import_from_parquet`. The ``source`` can be:
 - a ``list[pathlib.Path]`` of specific parquet files to load, or
 - a :class:`pathlib.Path`, which can be either a file or a directory. If it is a
   directory, all files matching the pattern ``*.parquet`` are processed.
+
+.. _native_parquet_import:
+
+.. note::
+
+   On Exasol 2026.1.0 and newer, the native Parquet import is the default. Pass
+   ``native=False`` to use the callback-based import, which streams CSV instead. See
+   :meth:`pyexasol.ExaConnection.import_from_parquet` for all differences.
 
 .. literalinclude:: ../../../../examples/features/import_and_export/parquet_file.py
     :language: python
