@@ -29,18 +29,16 @@ class QueryThread(threading.Thread):
             print(e.message)
 
 
-# Basic connect
-C = connect()
+with connect() as C:
+    # Try to run multiple query threads in parallel
+    query_thread_1 = QueryThread(C)
+    query_thread_2 = QueryThread(C)
 
-# Try to run multiple query threads in parallel
-query_thread_1 = QueryThread(C)
-query_thread_2 = QueryThread(C)
+    query_thread_1.start()
+    query_thread_2.start()
 
-query_thread_1.start()
-query_thread_2.start()
+    time.sleep(1)
+    C.abort_query()
 
-time.sleep(1)
-C.abort_query()
-
-query_thread_1.join()
-query_thread_2.join()
+    query_thread_1.join()
+    query_thread_2.join()

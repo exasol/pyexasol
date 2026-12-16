@@ -13,7 +13,6 @@ with connect(
     schema="",
     websocket_sslopt={"cert_reqs": ssl.CERT_REQUIRED, "ca_certs": "rootCA.crt"},
 ) as C:
-
     # Basic select
     stmt = C.execute("SELECT * FROM exa_all_users LIMIT 5")
     printer.pprint(stmt.fetchall())

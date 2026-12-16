@@ -27,8 +27,8 @@ with connect(compression=True) as C:
 print(f"IMPORTED {statement.rowcount()} rows in {statement.execution_time}s")
 
 # Alternatively use polars LazyFrame the same way (this appends to the rows imported above)
+lf = df.lazy()
 with connect(compression=True) as C:
-    lf = df.lazy()
     C.import_from_polars(lf, "users_copy")
     statement = C.last_statement()
 

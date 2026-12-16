@@ -10,34 +10,33 @@ from examples._config import connect
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
 # lower_ident=True returns identifiers in lower case
-C = connect(lower_ident=True)
+with connect(lower_ident=True) as C:
+    cols = C.ext.get_columns("users")
+    printer.pprint(cols)
 
-cols = C.ext.get_columns("users")
-printer.pprint(cols)
+    cols = C.ext.get_columns_sql("SELECT * FROM users")
+    printer.pprint(cols)
 
-cols = C.ext.get_columns_sql("SELECT * FROM users")
-printer.pprint(cols)
+    cols = C.ext.get_sys_columns("users")
+    printer.pprint(cols)
 
-cols = C.ext.get_sys_columns("users")
-printer.pprint(cols)
+    tables = C.ext.get_sys_tables()
+    printer.pprint(tables)
 
-tables = C.ext.get_sys_tables()
-printer.pprint(tables)
+    views = C.ext.get_sys_views()
+    printer.pprint(views)
 
-views = C.ext.get_sys_views()
-printer.pprint(views)
+    schemas = C.ext.get_sys_schemas()
+    printer.pprint(schemas)
 
-schemas = C.ext.get_sys_schemas()
-printer.pprint(schemas)
+    reserved_words = C.ext.get_reserved_words()
+    printer.pprint(reserved_words[0:5])
 
-reserved_words = C.ext.get_reserved_words()
-printer.pprint(reserved_words[0:5])
+    occupied_space = C.ext.get_disk_space_usage()
+    printer.pprint(occupied_space)
 
-occupied_space = C.ext.get_disk_space_usage()
-printer.pprint(occupied_space)
+    pd = C.ext.export_to_pandas_with_dtype("users")
+    pd.info()
 
-pd = C.ext.export_to_pandas_with_dtype("users")
-pd.info()
-
-pd = C.ext.export_to_pandas_with_dtype("payments")
-pd.info()
+    pd = C.ext.export_to_pandas_with_dtype("payments")
+    pd.info()
