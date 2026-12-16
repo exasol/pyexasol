@@ -1,7 +1,7 @@
 .. _csv_parameters:
 
-Import and Export Parameters
-============================
+Parameters
+==========
 
 * The :ref:`export_params`, are defined for all ``export_to_*`` :ref:`Variants`
   to generate the ``EXPORT`` statement.
