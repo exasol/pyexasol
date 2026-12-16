@@ -26,9 +26,9 @@ Optional Dependencies
 ^^^^^^^^^^^^^^^^^^^^^
 
 - ``orjson`` is required for ``json_lib=orjson`` to improve JSON parsing performance
-- ``pandas`` is required for :ref:`importing_and_exporting_data` functions working with :class:`pandas.DataFrame`
-- ``polars`` is required for :ref:`importing_and_exporting_data` functions working with :class:`polars.DataFrame`
-- ``pyarrow`` is required for :ref:`importing_and_exporting_data` functions working with :class:`pyarrow.parquet`
+- ``pandas`` is required for :ref:`importing_and_exporting` functions working with :class:`pandas.DataFrame`
+- ``polars`` is required for :ref:`importing_and_exporting` functions working with :class:`polars.DataFrame`
+- ``pyarrow`` is required for :ref:`importing_and_exporting` functions working with :class:`pyarrow.parquet`
 - ``pproxy`` is used in the :ref:`examples` to test an HTTP proxy
 - ``rapidjson`` is required for ``json_lib=rapidjson`` to improve JSON parsing performance
 - ``ujson`` is required for ``json_lib=ujson`` to improve JSON parsing performance

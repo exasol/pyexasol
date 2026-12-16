@@ -1,7 +1,7 @@
-.. _importing_and_exporting_data:
+.. _importing_and_exporting:
 
-Importing and Exporting Data
-============================
+Importing and Exporting
+=======================
 
 .. toctree::
     :maxdepth: 2
