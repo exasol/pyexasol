@@ -3,6 +3,15 @@
 Polars DataFrame
 ================
 
+For a complete, runnable example, see `polars_dataframe.py
+<https://github.com/exasol/pyexasol/blob/master/examples/features/import_and_export/polars_dataframe.py>`__.
+
+.. literalinclude:: ../../../../examples/features/import_and_export/polars_dataframe.py
+    :language: python
+    :caption: Imports
+    :start-at: from examples._config import connect
+    :end-at: from examples._config import connect
+
 Export
 """"""
 See :meth:`pyexasol.ExaConnection.export_to_polars`.
