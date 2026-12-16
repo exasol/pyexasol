@@ -1,10 +1,5 @@
 """
-Sample values shared by several examples: minimum and maximum possible values and other edge cases.
-
-The queries that use them are kept in each example.
-
-Used by the `json_libraries` examples and by `features/advanced_topics/edge_cases.py`.
-Not an example itself, so it is kept outside of `features`.
+Sample values shared by several examples.
 """
 
 import decimal
