@@ -6,9 +6,16 @@ Getting Started - Export data to parquet file(s)
 import tempfile
 from pathlib import Path
 
-from examples._config import connect
+import examples._config as config
+import pyexasol
 
-with connect(compression=True) as C:
+with pyexasol.connect(
+    dsn=config.DSN,
+    user=config.USER,
+    password=config.PASSWORD,
+    compression=True,
+    websocket_sslopt=config.WEBSOCKET_SSLOPT,
+) as C:
     # export_to_parquet requires a destination directory, not a query alone
     with tempfile.TemporaryDirectory() as dst:
         C.export_to_parquet(dst=dst, query_or_table="SELECT * FROM EXA_ALL_USERS")
