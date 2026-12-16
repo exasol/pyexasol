@@ -11,7 +11,7 @@ massive volumes of data with efficiency, providing a performance boost over trad
 Why Choose PyExasol?
 --------------------
 * Easy and fast access to Exasol from Python
-* Bulk import and export from/to :ref:`pandas <example_pandas>`, :ref:`parquet <example_parquet>`, and :ref:`polars <example_polars>` to Exasol
+* Bulk :ref:`import and export <importing_and_exporting>` from/to pandas, parquet, and polars to Exasol
 * Exasol UDF debugging support
 
 Prerequisites
