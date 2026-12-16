@@ -10,12 +10,6 @@ import tempfile
 
 from examples._config import connect
 
-# Prepare empty tables
-with connect(compression=True) as C:
-    C.execute("TRUNCATE TABLE users_copy")
-    C.execute("TRUNCATE TABLE users_copy_reordered")
-
-
 # Export to custom callback
 def my_export_callback(pipe, dst):
     # Save 2 first lines
@@ -37,6 +31,11 @@ with connect(compression=True) as C:
 
 print(result)
 print(f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s")
+
+
+# Prepare empty table
+with connect(compression=True) as C:
+    C.execute("TRUNCATE TABLE users_copy")
 
 
 # Import from custom callback
@@ -110,6 +109,10 @@ with tempfile.TemporaryFile() as file:
     file.seek(0)
     print(file.readline())
     file.seek(0)
+
+    # Prepare empty table
+    with connect(compression=True) as C:
+        C.execute("TRUNCATE TABLE users_copy_reordered")
 
     # Custom columns list for IMPORT
     with connect(compression=True) as C:
