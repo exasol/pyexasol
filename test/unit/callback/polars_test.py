@@ -47,3 +47,36 @@ def test_import_nanoseconds_in_session_zone(lazy):
     )
 
     assert pipe.getvalue() == b"1970-01-01 01:00:00.123456789\n"
+
+
+@pytest.mark.polars
+@pytest.mark.parametrize("lazy", [False, True])
+@pytest.mark.parametrize("utc_hour", [0, 1])
+def test_import_rejects_either_instant_in_session_zone_fold(lazy, utc_hour):
+    timestamp = datetime(2024, 10, 27, utc_hour, 30)
+    frame = pl.DataFrame({"ts": [None, timestamp]}).with_columns(
+        pl.col("ts").dt.replace_time_zone("UTC")
+    )
+    pipe = BytesIO()
+
+    with pytest.raises(ValueError, match="ambiguous.*Europe/Berlin"):
+        import_from_polars(
+            pipe, frame.lazy() if lazy else frame, target_time_zone="Europe/Berlin"
+        )
+    assert pipe.getvalue() == b""
+
+
+@pytest.mark.polars
+def test_import_preserves_distinct_instants_with_offset_format():
+    frame = pl.DataFrame({"ts": [datetime(2024, 10, 27, hour, 30) for hour in (0, 1)]})
+    frame = frame.with_columns(pl.col("ts").dt.replace_time_zone("UTC"))
+    pipe = BytesIO()
+
+    import_from_polars(
+        pipe, frame, target_time_zone="Europe/Berlin", datetime_format="%F %T%:z"
+    )
+
+    assert pipe.getvalue().splitlines() == [
+        b"2024-10-27 02:30:00+02:00",
+        b"2024-10-27 02:30:00+01:00",
+    ]
