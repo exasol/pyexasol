@@ -6,10 +6,6 @@ EXPORT and IMPORT from Exasol to and from lists
 
 from examples._config import connect
 
-# Prepare empty table
-with connect(compression=True) as C:
-    C.execute("TRUNCATE TABLE users_copy")
-
 # Export to list
 with connect(compression=True) as C:
     users = C.export_to_list("users")
@@ -18,6 +14,10 @@ with connect(compression=True) as C:
 print(users[0])
 print(users[1])
 print(f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s")
+
+# Prepare empty table
+with connect(compression=True) as C:
+    C.execute("TRUNCATE TABLE users_copy")
 
 # Import from list (or any other iterable)
 with connect(compression=True) as C:

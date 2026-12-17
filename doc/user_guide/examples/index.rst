@@ -11,6 +11,8 @@ Examples
     json_libraries
     advanced_topics
 
+.. _example_preparation:
+
 Preparation
 -----------
 
@@ -40,6 +42,20 @@ Some basic preparation steps are required to see examples in action.
             .. code-block:: bash
 
                 poetry run -- python -m examples.create_example_data
+
+.. _example_connect:
+
+Connecting to the Database
+--------------------------
+
+All examples connect with a small helper, ``connect()``, which is imported from
+``examples/_config.py``. Replace the connection arguments with your own, see
+:ref:`configuration`. The statements that need the connection are inside the ``with``
+block.
+
+.. literalinclude:: ../../../examples/_config.py
+    :language: python
+    :start-at: def connect(
 
 Running the Examples
 --------------------

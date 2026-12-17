@@ -9,10 +9,6 @@ import tempfile
 
 from examples._config import connect
 
-# Prepare empty table
-with connect(compression=True) as C:
-    C.execute("TRUNCATE TABLE users_copy")
-
 # Create temporary file
 with tempfile.TemporaryFile() as file:
     # Export to temporary file
@@ -35,9 +31,13 @@ with tempfile.TemporaryFile() as file:
 
     print(f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s")
 
+    # Prepare empty table
+    with connect(compression=True) as C:
+        C.execute("TRUNCATE TABLE users_copy")
+
     # Import from temporary file
     with connect(compression=True) as C:
         C.import_from_file(file, "users_copy", import_params={"skip": 1})
         statement = C.last_statement()
 
-print(f"IMPORTED {statement.rowcount()} rows in {statement.execution_time}s")
+    print(f"IMPORTED {statement.rowcount()} rows in {statement.execution_time}s")

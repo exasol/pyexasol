@@ -7,7 +7,7 @@ This page explains how to use PyExasol with maximum efficiency.
 
 Enable Compression for WiFi Connections
 ---------------------------------------
-Wireless network bandwidth is usually the main bottleneck for laptops. ``Compression`` flag enables zlib compression both for common fetching and for :ref:`importing_and_exporting_data`. It may improve overall performance by a factor of 4-8x.
+Wireless network bandwidth is usually the main bottleneck for laptops. ``Compression`` flag enables zlib compression both for common fetching and for the :ref:`CSV streaming <csv_streaming>` based import and export methods. It may improve overall performance by a factor of 4-8x.
 
 .. code-block:: python
 
