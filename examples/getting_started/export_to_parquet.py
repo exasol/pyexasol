@@ -10,11 +10,11 @@ import examples._config as config
 import pyexasol
 
 with pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
+    dsn=config.DSN,
+    user=config.USER,
+    password=config.PASSWORD,
     compression=True,
-    websocket_sslopt=config.websocket_sslopt,
+    websocket_sslopt=config.WEBSOCKET_SSLOPT,
 ) as C:
     # export_to_parquet requires a destination directory, not a query alone
     with tempfile.TemporaryDirectory() as dst:

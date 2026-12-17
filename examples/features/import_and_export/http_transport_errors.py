@@ -12,8 +12,7 @@ import shutil
 import threading
 import time
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 from pyexasol.exceptions import (
     ExaExportError,
     ExaImportError,
@@ -22,17 +21,6 @@ from pyexasol.exceptions import (
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
 dev_null = open(os.devnull, "wb")
-
-
-def connect() -> pyexasol.ExaConnection:
-    return pyexasol.connect(
-        dsn=config.dsn,
-        user=config.user,
-        password=config.password,
-        schema=config.schema,
-        debug=False,
-        websocket_sslopt=config.websocket_sslopt,
-    )
 
 
 ###

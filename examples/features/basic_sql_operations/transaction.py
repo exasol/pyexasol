@@ -2,30 +2,21 @@
 Transactions
 """
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 
 # Connect with autocommit OFF
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    autocommit=False,
-    websocket_sslopt=config.websocket_sslopt,
-)
+with connect(autocommit=False) as C:
+    # Another way to change autocommit after connection
+    C.set_autocommit(False)
 
-# Another way to change autocommit after connection
-C.set_autocommit(False)
+    stmt = C.execute("TRUNCATE TABLE users")
+    print(f"Truncate affected {stmt.rowcount()} rows")
 
-stmt = C.execute("TRUNCATE TABLE users")
-print(f"Truncate affected {stmt.rowcount()} rows")
+    C.rollback()
+    print("Truncate was rolled back")
 
-C.rollback()
-print("Truncate was rolled back")
+    stmt = C.execute("SELECT count(*) FROM users")
+    print(f"Select affected {stmt.fetchval()} rows")
 
-stmt = C.execute("SELECT count(*) FROM users")
-print(f"Select affected {stmt.fetchval()} rows")
-
-C.commit()
-print("Select was committed")
+    C.commit()
+    print("Select was committed")

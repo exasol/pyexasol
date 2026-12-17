@@ -1,11 +1,34 @@
-.. _example_list:
+.. _example_iterable:
 
 Iterable
 ========
 
-This example exports a table to a list with ``export_to_list`` and imports it back with
-``import_from_iterable``. Export always returns a list, but import accepts any iterable.
+For a complete, runnable example, see `list.py
+<https://github.com/exasol/pyexasol/blob/master/examples/features/import_and_export/list.py>`__.
 
-.. literalinclude:: ../../../../examples/features/import_and_export/list.py
+.. literalinclude:: ../../../../examples/features/import_and_export/iterable.py
     :language: python
-    :caption: IMPORT / EXPORT to and from a list or other iterable
+    :caption: Imports
+    :start-at: from examples._config import connect
+    :end-at: from examples._config import connect
+
+Export
+""""""
+See :meth:`pyexasol.ExaConnection.export_to_list`. The source can be a table or a SQL query.
+
+.. literalinclude:: ../../../../examples/features/import_and_export/iterable.py
+    :language: python
+    :start-at: # Export to list
+    :end-at: print(f"EXPORTED
+
+
+Import
+""""""
+See :meth:`pyexasol.ExaConnection.import_from_iterable`. Any iterable can be imported,
+such as a list of tuples or a generator. A generator is suitable for very big imports,
+as long as it returns rows one-by-one and does not run out of memory.
+
+.. literalinclude:: ../../../../examples/features/import_and_export/iterable.py
+    :language: python
+    :start-at: # Prepare empty table
+    :end-at: print(f"IMPORTED

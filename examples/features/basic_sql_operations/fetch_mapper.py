@@ -1,35 +1,19 @@
 """
 Use custom mapper to get Python objects out of Exasol fetch methods
 
-DECIMAL(p,0)           -> int
-DECIMAL(p,s)           -> decimal.Decimal
-DOUBLE                 -> float
-DATE                   -> datetime.date
-TIMESTAMP              -> datetime.datetime
-BOOLEAN                -> bool
-VARCHAR                -> str
-CHAR                   -> str
-INTERVAL DAY TO SECOND -> datetime.timedelta (ExaTimeDelta)
-<others>               -> str
+The conversion is done by `pyexasol.data_types.convert_websocket_to_python`;
+its docstring lists the mapping from each Exasol data type to its Python type.
 """
 
 import pprint
 
-import examples._config as config
-import pyexasol
+from examples._config import connect
 from pyexasol.data_types import convert_websocket_to_python
 
 printer = pprint.PrettyPrinter(indent=4, width=180)
 
-# Basic connect (custom mapper)
-with pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    fetch_mapper=convert_websocket_to_python,
-    websocket_sslopt=config.websocket_sslopt,
-) as C:
+# fetch_mapper converts the raw websocket values to Python objects
+with connect(fetch_mapper=convert_websocket_to_python) as C:
     # Fetch objects
     stmt = C.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")
     printer.pprint(stmt.fetchall())

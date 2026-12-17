@@ -71,6 +71,7 @@ The classes in `pyexasol/http_transport.py` are thin wrappers around the new bui
   * `import_from_parquet()` now resolves the source files and checks them for nested columns before the transport starts.
 * #395: Moved the import and export examples to `examples/features/import_and_export/` and renamed them (e.g. `b01_pandas.py` is now `pandas_dataframe.py`, the parallel ones are in the `parallel/` subdirectory). Modernized them with context managers.
 * #493: Moved the remaining examples into appropriate subdirectories of `examples/` and updated to exasol-toolbox 13.0.0
+* #495: Modernized the examples to use context managers, share a `connect()` helper function, and share data
 
 ## Documentation
 
@@ -79,3 +80,4 @@ The classes in `pyexasol/http_transport.py` are thin wrappers around the new bui
 * #395: The import and export sections of the user guide now include code from the runnable examples instead of untested hand-written snippets.
 * #491: Split the user guide's examples page into sub-pages
 * #493: Split the user guide's API reference into sub-pages per class
+* #506: Restructured the import and export documentation: grouped the CSV pages under "CSV Streaming" and moved the per-variant usage notes into the example pages

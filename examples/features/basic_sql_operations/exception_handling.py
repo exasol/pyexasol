@@ -6,41 +6,29 @@ import pprint
 
 import examples._config as config
 import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
 # Bad dsn
 try:
-    C = pyexasol.connect(
-        dsn="123" + config.dsn,
-        user=config.user,
-        password=config.password,
-        schema=config.schema,
-        websocket_sslopt=config.websocket_sslopt,
-    )
+    C = connect(dsn="123" + config.DSN)
 except pyexasol.ExaConnectionError as e:
     print(e)
 
 # Bad user \ password
 try:
     C = pyexasol.connect(
-        dsn=config.dsn,
-        user=config.user,
-        password="123" + config.password,
-        schema=config.schema,
-        websocket_sslopt=config.websocket_sslopt,
+        dsn=config.DSN,
+        user=config.USER,
+        password="123" + config.PASSWORD,
+        schema=config.SCHEMA,
+        websocket_sslopt=config.WEBSOCKET_SSLOPT,
     )
 except pyexasol.ExaAuthError as e:
     print(e)
 
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    fetch_size_bytes=1024 * 10,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C = connect(fetch_size_bytes=1024 * 10)
 
 # Invalid SQL
 try:
@@ -102,20 +90,8 @@ except pyexasol.ExaRuntimeError as e:
     print(e)
 
 # Simulate websocket error during close
-C1 = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
-C2 = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
+C1 = connect()
+C2 = connect()
 
 C2.execute(f"KILL SESSION {C1.session_id()}")
 

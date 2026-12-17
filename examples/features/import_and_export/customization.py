@@ -8,26 +8,7 @@ import os
 import shutil
 import tempfile
 
-import examples._config as config
-import pyexasol
-
-
-def connect() -> pyexasol.ExaConnection:
-    # Connect with compression enabled
-    return pyexasol.connect(
-        dsn=config.dsn,
-        user=config.user,
-        password=config.password,
-        schema=config.schema,
-        compression=True,
-        websocket_sslopt=config.websocket_sslopt,
-    )
-
-
-# Prepare empty tables
-with connect() as C:
-    C.execute("TRUNCATE TABLE users_copy")
-    C.execute("TRUNCATE TABLE users_copy_reordered")
+from examples._config import connect
 
 
 # Export to custom callback
@@ -44,13 +25,18 @@ def my_export_callback(pipe, dst):
 
 
 # Run EXPORT using the custom callback function
-with connect() as C:
+with connect(compression=True) as C:
     result = C.export_to_callback(my_export_callback, None, "users")
 
     statement = C.last_statement()
 
 print(result)
 print(f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s")
+
+
+# Prepare empty table
+with connect(compression=True) as C:
+    C.execute("TRUNCATE TABLE users_copy")
 
 
 # Import from custom callback
@@ -60,7 +46,7 @@ def my_import_callback(pipe, src):
 
 
 # Run IMPORT using the custom callback function
-with connect() as C:
+with connect(compression=True) as C:
     C.import_from_callback(my_import_callback, result, "users_copy")
     statement = C.last_statement()
 
@@ -68,7 +54,7 @@ print(f"IMPORTED {statement.rowcount()} rows in {statement.execution_time}s")
 
 # Export as gzipped file
 with tempfile.TemporaryFile() as file:
-    with connect() as C:
+    with connect(compression=True) as C:
         C.export_to_file(
             file, "users", export_params={"with_column_names": True, "format": "gz"}
         )
@@ -81,7 +67,7 @@ with tempfile.TemporaryFile() as file:
     print(f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s")
 
     # Import gzipped file
-    with connect() as C:
+    with connect(compression=True) as C:
         C.import_from_file(
             file, "users_copy", import_params={"skip": 1, "format": "gz"}
         )
@@ -92,7 +78,7 @@ with tempfile.TemporaryFile() as file:
 
 # Custom encoding for IMPORT and EXPORT
 with tempfile.TemporaryFile() as file:
-    with connect() as C:
+    with connect(compression=True) as C:
         C.export_to_file(file, "users", export_params={"encoding": "WINDOWS-1251"})
 
     file.seek(0)
@@ -100,7 +86,7 @@ with tempfile.TemporaryFile() as file:
     file.seek(0)
 
     # Import file with custom encoding
-    with connect() as C:
+    with connect(compression=True) as C:
         C.import_from_file(
             file, "users_copy", import_params={"encoding": "WINDOWS-1251"}
         )
@@ -112,7 +98,7 @@ with tempfile.TemporaryFile() as file:
 
 # Custom columns list for EXPORT
 with tempfile.TemporaryFile() as file:
-    with connect() as C:
+    with connect(compression=True) as C:
         C.export_to_file(
             file,
             "users",
@@ -125,8 +111,12 @@ with tempfile.TemporaryFile() as file:
     print(file.readline())
     file.seek(0)
 
+    # Prepare empty table
+    with connect(compression=True) as C:
+        C.execute("TRUNCATE TABLE users_copy_reordered")
+
     # Custom columns list for IMPORT
-    with connect() as C:
+    with connect(compression=True) as C:
         C.import_from_file(
             file,
             "users_copy_reordered",
@@ -142,7 +132,7 @@ with tempfile.TemporaryFile() as file:
 
 # Custom CSV cols formatting
 with tempfile.TemporaryFile() as file:
-    with connect() as C:
+    with connect(compression=True) as C:
         C.export_to_file(
             file,
             "users",
@@ -162,7 +152,7 @@ with tempfile.TemporaryFile() as file:
     print(file.readline())
     file.seek(0)
 
-    with connect() as C:
+    with connect(compression=True) as C:
         C.import_from_file(
             file,
             "users_copy",

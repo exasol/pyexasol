@@ -110,4 +110,4 @@ exit without an independent exception.
 
 For the public behavior and callback variants, see :doc:`the user guide
 <../user_guide/features/import_and_export/index>` and
-:doc:`HTTP Transport <../user_guide/features/import_and_export/http_transport>`.
+:doc:`HTTP Transport <../user_guide/features/import_and_export/csv/http_transport>`.

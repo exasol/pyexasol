@@ -11,6 +11,8 @@ Examples
     json_libraries
     advanced_topics
 
+.. _example_preparation:
+
 Preparation
 -----------
 
@@ -23,21 +25,69 @@ Some basic preparation steps are required to see examples in action.
   - the free `Exasol Personal Edition <https://www.exasol.com/personal/>`__
   - `exasol/docker-db <https://hub.docker.com/r/exasol/docker-db/tags>`__, which can be easily accessed by using `poetry run -- nox -s db:start`
 
-4. Open the ``/examples/`` directory and edit the file ``_config.py``. Input your Exasol credentials.
-5. Run this script to prepare data set for testing:
+4. Open the ``/examples/`` directory and edit the file ``_config.py`` to enter the credentials of your Exasol **test** database.
+5. Run this script to prepare data set for testing. Run the commands on this page from the
+   root of the source code, as a module (``-m``), so that the ``examples`` package can be imported:
 
-    .. code-block:: bash
+    .. tab-set::
 
-        python examples/create_example_data.py
+        .. tab-item:: pip
 
-That's all. Now, you may run examples in any order like common Python scripts, e.g.:
+            .. code-block:: bash
 
-    .. code-block:: bash
+                python -m examples.create_example_data
 
-        python examples/features/basic_sql_operations/connect_and_query.py
+        .. tab-item:: poetry
+
+            .. code-block:: bash
+
+                poetry run -- python -m examples.create_example_data
+
+.. _example_connect:
+
+Connecting to the Database
+--------------------------
+
+All examples connect with a small helper, ``connect()``, which is imported from
+``examples/_config.py``. Replace the connection arguments with your own, see
+:ref:`configuration`. The statements that need the connection are inside the ``with``
+block.
+
+.. literalinclude:: ../../../examples/_config.py
+    :language: python
+    :start-at: def connect(
+
+Running the Examples
+--------------------
+
+Now, you may run examples in any order like common Python scripts, e.g.:
+
+    .. tab-set::
+
+        .. tab-item:: pip
+
+            .. code-block:: bash
+
+                python -m examples.getting_started.basic_query
+
+        .. tab-item:: poetry
+
+            .. code-block:: bash
+
+                poetry run -- python -m examples.getting_started.basic_query
 
 To run all of the examples, you can use this nox session:
 
-    .. code-block:: bash
+    .. tab-set::
 
-        poetry run -- nox -s run:examples
+        .. tab-item:: pip
+
+            .. code-block:: bash
+
+                nox -s run:examples
+
+        .. tab-item:: poetry
+
+            .. code-block:: bash
+
+                poetry run -- nox -s run:examples

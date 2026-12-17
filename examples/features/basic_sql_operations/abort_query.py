@@ -6,8 +6,8 @@ import pprint
 import threading
 import time
 
-import examples._config as config
 import pyexasol
+from examples._config import connect
 
 printer = pprint.PrettyPrinter(indent=4, width=140)
 
@@ -27,21 +27,13 @@ class QueryThread(threading.Thread):
             print(e.message)
 
 
-# Basic connect
-C = pyexasol.connect(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
+with connect() as C:
+    # Start query thread
+    query_thread = QueryThread(C)
+    query_thread.start()
 
-# Start query thread
-query_thread = QueryThread(C)
-query_thread.start()
+    # Abort query after 1 second
+    time.sleep(1)
+    C.abort_query()
 
-# Abort query after 1 second
-time.sleep(1)
-C.abort_query()
-
-query_thread.join()
+    query_thread.join()

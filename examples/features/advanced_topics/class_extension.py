@@ -58,25 +58,22 @@ class CustomExaConnection(pyexasol.ExaConnection):
         return self.cls_statement(self, query, query_params)
 
 
-custom_conn = CustomExaConnection(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
+with CustomExaConnection(
+    dsn=config.DSN,
+    user=config.USER,
+    password=config.PASSWORD,
+    schema=config.SCHEMA,
     custom_param="test custom param!",
-    websocket_sslopt=config.websocket_sslopt,
-)
+    websocket_sslopt=config.WEBSOCKET_SSLOPT,
+) as custom_conn:
+    stmt = custom_conn.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")
 
-stmt = custom_conn.execute("SELECT * FROM users ORDER BY user_id LIMIT 5")
-
-# Access overloaded objects
-stmt.print_session_id()
-custom_conn.format.print_session_id()
-custom_conn.logger.print_session_id()
-custom_conn.ext.print_session_id()
-custom_conn.meta.print_session_id()
-
-custom_conn.close()
+    # Access overloaded objects
+    stmt.print_session_id()
+    custom_conn.format.print_session_id()
+    custom_conn.logger.print_session_id()
+    custom_conn.ext.print_session_id()
+    custom_conn.meta.print_session_id()
 
 print("Return result rows as named tuples")
 
@@ -100,17 +97,15 @@ class NamedTupleExaConnection(pyexasol.ExaConnection):
         return self.cls_statement(self, query, query_params)
 
 
-named_tuple_conn = NamedTupleExaConnection(
-    dsn=config.dsn,
-    user=config.user,
-    password=config.password,
-    schema=config.schema,
-    websocket_sslopt=config.websocket_sslopt,
-)
-named_tuple_stmt = named_tuple_conn.execute(
-    "SELECT * FROM users ORDER BY user_id LIMIT 5"
-)
-print(named_tuple_stmt.fetchone())
-print(named_tuple_stmt.fetchone())
-
-named_tuple_conn.close()
+with NamedTupleExaConnection(
+    dsn=config.DSN,
+    user=config.USER,
+    password=config.PASSWORD,
+    schema=config.SCHEMA,
+    websocket_sslopt=config.WEBSOCKET_SSLOPT,
+) as named_tuple_conn:
+    named_tuple_stmt = named_tuple_conn.execute(
+        "SELECT * FROM users ORDER BY user_id LIMIT 5"
+    )
+    print(named_tuple_stmt.fetchone())
+    print(named_tuple_stmt.fetchone())
