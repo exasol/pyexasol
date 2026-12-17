@@ -289,6 +289,38 @@ def import_from_polars(
     elif not isinstance(src, polars.DataFrame):
         raise ValueError("Data source is not polars.DataFrame or polars.LazyFrame")
 
+    # LTZ imports interpret offset-free values in the session time zone.
+    zone = kwargs.pop("target_time_zone", "UTC")
+    timestamps = [
+        column for column in src.get_columns() if isinstance(column.dtype, polars.Datetime)
+    ]
+    zoned = [
+        column.dt.convert_time_zone(zone)
+        for column in timestamps
+        if column.dtype.time_zone
+    ]
+    if zoned:
+        src = src.with_columns(zoned)
+
+    kwargs.setdefault("date_format", "%Y-%m-%d")
+    precision = 9 if any(c.dtype.time_unit == "ns" for c in timestamps) else 6
+    kwargs.setdefault("datetime_format", f"%Y-%m-%d %H:%M:%S%.{precision}f")
+    # Polars' native CSV format (None) includes the offset for zoned columns.
+    fmt = kwargs["datetime_format"]
+    if zone != "UTC" and fmt is not None:
+        for column in zoned:
+            wall_time = column.dt.replace_time_zone(None)
+            localized = wall_time.dt.replace_time_zone(zone, ambiguous="null")
+            if localized.null_count() == column.null_count():
+                continue
+            repeated = wall_time.filter(localized.is_null() & wall_time.is_not_null())
+            early = repeated.dt.replace_time_zone(zone, ambiguous="earliest")
+            late = repeated.dt.replace_time_zone(zone, ambiguous="latest")
+            if (early.dt.strftime(fmt) == late.dt.strftime(fmt)).any():
+                raise ValueError(
+                    f"Column {column.name!r} contains an ambiguous timestamp in {zone}. "
+                    "Use a UTC session and target_time_zone='UTC' for this import."
+                )
     return src.write_csv(pipe, include_header=False, **kwargs)
 
 

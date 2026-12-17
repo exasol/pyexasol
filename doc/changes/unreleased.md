@@ -54,6 +54,10 @@ The classes in `pyexasol/http_transport.py` are thin wrappers around the new bui
   * Added native Parquet import to `import_from_parquet()` for Exasol >= 2026.1.0.
   * Added `ExaNativeParquetImportError`, a subclass of `ExaImportError` raised when a native Parquet import fails. Its message names the files of the failed batch.
 
+## Bugfixes
+
+* #496: Fixed timestamp formatting in `import_from_polars()` and converted timezone-aware values to UTC before import.
+
 ## Refactorings
 
 * #385: Deprecated `SqlQuery`, `ImportQuery`, `ExportQuery`, `ExaSQLImportThread` and `ExaSQLExportThread` in favor of the builders and `ExaSQLThread`

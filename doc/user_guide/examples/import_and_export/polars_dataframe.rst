@@ -3,6 +3,18 @@
 Polars DataFrame
 ================
 
+By default, ``import_from_polars()`` writes dates as ``YYYY-MM-DD`` and
+timestamps as ``YYYY-MM-DD HH:MM:SS.ffffff``. It converts timezone-aware
+timestamps to UTC before formatting and leaves naive timestamps unchanged.
+Nanosecond columns use nine fractional digits for the whole frame. For
+``TIMESTAMP WITH LOCAL TIME ZONE``, set ``target_time_zone`` in ``callback_params``
+to the session time zone (for example, ``Europe/Berlin``). If a zoned value falls
+in a repeated local hour and the CSV format cannot distinguish its offset,
+the callback raises ``ValueError`` before writing CSV.
+Use a UTC session and the default UTC target to preserve both instants.
+Use ``date_format`` and ``datetime_format`` in ``callback_params`` to override
+the formats.
+
 For a complete, runnable example, see `polars_dataframe.py
 <https://github.com/exasol/pyexasol/blob/master/examples/features/import_and_export/polars_dataframe.py>`__.
 
