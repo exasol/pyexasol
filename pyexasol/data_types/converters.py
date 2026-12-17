@@ -60,23 +60,14 @@ class ExaTimeDelta(datetime.timedelta):
             nanoseconds = int(fractional_part.ljust(9, "0"))
             microseconds = int(round(nanoseconds / 1000))
 
-        td = cls(
-            days=int(day_part),
-            hours=int(hour_part),
-            minutes=int(minute_part),
-            seconds=int(second_part),
-            microseconds=microseconds,
+        sign = -1 if day_part.startswith("-") else 1
+        return cls(
+            days=sign * abs(int(day_part)),
+            hours=sign * int(hour_part),
+            minutes=sign * int(minute_part),
+            seconds=sign * int(second_part),
+            microseconds=sign * microseconds,
         )
-        if day_part[0] != "-":
-            return td
-
-        # Negative numbers are normalized according to Python's timedelta rules
-        # (days are negative; remaining parts apply back "up" towards 0)
-        #   -6 days, 1:00:00.000000 would represent 5 days, 23 hours ago (6 days back, 1 hour forward)
-        seconds, microseconds = td.reverse_seconds()
-        if seconds or microseconds:
-            return cls(days=td.days - 1, seconds=seconds, microseconds=microseconds)
-        return td
 
     @classmethod
     def from_timedelta(cls, td: datetime.timedelta) -> ExaTimeDelta:

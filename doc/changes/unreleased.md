@@ -46,6 +46,10 @@ The following are deprecated and each emits a `PyexasolDeprecationWarning`. They
 
 The classes in `pyexasol/http_transport.py` are thin wrappers around the new builders. The builders perform the same function with additional Pydantic validation.
 
+## Bugfix
+
+* Fixed `ExaTimeDelta.from_interval()` returning a value off by two days when nanosecond rounding carries a negative `INTERVAL DAY TO SECOND` across a day boundary
+
 ## Features
 
 * #394:
