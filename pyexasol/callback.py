@@ -91,7 +91,7 @@ def check_export_to_parquet_directory_setting(
     Python Container/parquet as the directory is not empty and existing_data_behavior
     is to error`. However, due to the three threads used in the underlying callback
     pattern, it is possible that another final exception would be raised, as
-    discussed on :ref:`importing_and_exporting`.
+    discussed on :ref:`csv_streaming`.
     """
     dir_path = Path(dst)
     if not dir_path.exists():
