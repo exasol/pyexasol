@@ -43,15 +43,15 @@ On Exasol 2026.1.0 and newer, the native Parquet import is the default.
     converts types through CSV. See :meth:`pyexasol.ExaConnection.import_from_parquet` for
     all differences.
 
-    It does not convert between types, so the Parquet column types must match the table
-    (e.g. a Parquet double cannot be imported into a ``DECIMAL`` column). This also
-    applies to ``BOOLEAN`` columns: ``export_to_parquet`` exports them as ``1``/``0`` by
-    default, which are read as ``int64`` and cannot be imported into a ``BOOLEAN``
-    column. Export them as ``true``/``false`` instead, using
+    The native import does not convert between types, so the Parquet column types must
+    match the table (e.g. a Parquet double cannot be imported into a ``DECIMAL``
+    column). This also applies to ``BOOLEAN`` columns: ``export_to_parquet`` exports
+    them as ``1``/``0`` by default, which are read as ``int64`` and cannot be imported
+    into a ``BOOLEAN`` column. Export them as ``true``/``false`` instead, using
     ``export_params={"boolean": "true/false"}``.
 
-    It imports the files in batches of ``max_files_per_batch`` (default 1), the only
-    ``callback_params`` key it accepts.
+    The native import imports the files in batches of ``max_files_per_batch``
+    (default 1), the only ``callback_params`` key it accepts.
 
 Example
 """""""
