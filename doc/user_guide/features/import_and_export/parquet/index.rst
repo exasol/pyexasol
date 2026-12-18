@@ -46,5 +46,5 @@ It requires:
    A failure in one thread typically triggers secondary exceptions in the others. The
    caught exceptions are bundled into
    :class:`pyexasol.exceptions.ExaNativeParquetImportError`. See
-   :doc:`/developer_guide/parquet_import_threading` for details. Problems found before
+   :doc:`/developer_guide/native_parquet_threading` for details. Problems found before
    the transfer starts are raised directly.
