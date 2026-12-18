@@ -41,10 +41,8 @@ HTTP Thread Internals
 ---------------------
 
 Each HTTP thread (``ExaParquetHttpThread``) owns and runs a tunnel server
-(``ExaParquetTCPServer``), which builds on the generic ``ExaTunnelServer`` that the
-:doc:`CSV streaming transport <import_export_threading>` also uses. The server
-uses a request handler (``ExaParquetHttpRequestHandler``) to answer Exasol's requests for
-the file.
+(``ExaParquetTCPServer``). The server uses a request handler
+(``ExaParquetHttpRequestHandler``) to answer Exasol's requests for the file.
 
 .. mermaid::
 
@@ -119,3 +117,9 @@ The HTTP side records its errors instead of printing them:
 Conversely, a failure in the SQL thread, for example because the database rejects the
 types of a file, can leave HTTP threads waiting for a request that never comes. This is
 why the calling thread terminates them.
+
+The order matters when debugging a hang in a join. The calling thread detects the SQL
+thread's error via ``join_with_exc()`` before the normal HTTP cleanup. The error reaches
+the caller as ``ExaNativeParquetImportError`` only after ``_abort_after_failure`` has
+terminated and joined all HTTP threads, and aborted and joined the SQL thread. A hang in
+one of these joins therefore delays the error instead of losing it.
