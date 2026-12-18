@@ -107,7 +107,3 @@ also fail because its ``IMPORT`` or ``EXPORT`` transport was interrupted. Both
 failures can therefore appear in the aggregated exception. Conversely, if the
 SQL thread fails first, it terminates the HTTP thread; the HTTP thread may then
 exit without an independent exception.
-
-For the public behavior and callback variants, see :doc:`the user guide
-<../user_guide/features/import_and_export/index>` and
-:doc:`HTTP Transport <../user_guide/features/import_and_export/csv/http_transport>`.
