@@ -902,9 +902,14 @@ class ExaConnection:
         """
         Import a large amount of data from local parquet file(s).
 
-        Exasol 2026.1.0 and newer use the native Parquet import, older versions use the
-        callback-based import. Pass ``native=False`` to force the callback-based import.
-        See the note at the end for the differences.
+        With ``native=True`` (the default) on Exasol 2026.1.0 and newer, the native Parquet
+        import is used. Otherwise, the CSV streaming import is used, see
+        :ref:`the note on the variants page <parquet_import_note>`.
+
+        The two behave differently, so code that works with one can fail with the other.
+        The native import does no type conversion, runs one ``IMPORT`` per batch of files,
+        and makes ``last_statement()`` unreliable with several batches. See
+        :ref:`parquet_import_differences`.
 
         Args:
             source: Local filepath specification(s) to process. Can be one of:
@@ -923,48 +928,22 @@ class ExaConnection:
             callback_params:
                 Dict with additional parameters.
 
-                - Callback-based import: Dict with additional parameters for callback function
+                - CSV streaming import: Dict with additional parameters for callback function
                   `parquet.ParquetFile.iter_batches <https://arrow.apache.org/docs/python/generated/pyarrow.parquet.ParquetFile.html#pyarrow.parquet.ParquetFile.iter_batches>`__
-                - Native import: only ``max_files_per_batch`` is supported
-                  (default ``1``), see the note below. Any other key raises
-                  ``pydantic.ValidationError``.
+                - Native Parquet import: only ``max_files_per_batch`` is supported
+                  (default ``1``), see :ref:`parquet_callback_params`. Any
+                  other key raises ``pydantic.ValidationError``.
             import_params:
                 Custom parameters for IMPORT query. They are the ``import_params`` of:
 
-                - Callback-based import:
+                - CSV streaming import:
                   :class:`pyexasol.query_builders.csv.builders.ImportBuilder`
                 - Native Parquet import:
                   :class:`pyexasol.query_builders.parquet.builders.ImportBuilder`
             native:
-                If ``False``, always use the callback-based import. Defaults to ``True``
-                (use the native import when the database supports it).
-
-        Note:
-            The native import (Exasol 2026.1.0 and newer) differs from the
-            callback-based import in the following ways:
-
-            - **No type conversion:** The Parquet column types must match the table.
-              For example, a Parquet ``double`` cannot be imported into a ``DECIMAL``
-              column. The callback-based import sends CSV, so Exasol converts the
-              values.
-            - **Batches:** Exasol opens one connection per file, so the files are split
-              into batches of at most ``max_files_per_batch`` files (see
-              ``callback_params``). A batch is imported in parallel by one ``IMPORT``
-              statement, the batches in sequence.
-            - **Transaction:** If autocommit is on and there is more than one batch,
-              all batches run in one transaction.
-              It is committed after the last batch, or rolled back if any batch fails,
-              and autocommit is restored afterward. A single batch is one ``IMPORT``
-              statement, which is atomic anyway, so no transaction is started and
-              ``last_statement()`` still returns the ``IMPORT``.
-              If autocommit is off, nothing is committed or rolled back, so you control
-              the transaction: if a later batch fails, the earlier batches remain in it.
-            - **last_statement():** The callback-based import runs one ``IMPORT``, so
-              ``last_statement()`` gives the total ``rowcount()`` and ``execution_time``.
-              The native import only does this for a single batch. With several
-              batches, it returns the ``COMMIT`` (autocommit on, ``rowcount()`` is 0) or
-              the last batch's ``IMPORT`` (autocommit off), so do not rely on it for
-              the number of imported rows. Count the rows in the table instead.
+                Whether to use the native Parquet import where the database supports it
+                (Exasol 2026.1.0 and newer). Defaults to ``True``. If ``False``, the CSV
+                streaming import is always used.
         """
         parquet_files = get_parquet_files(source)
 

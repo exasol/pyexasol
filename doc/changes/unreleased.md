@@ -77,3 +77,8 @@ The classes in `pyexasol/http_transport.py` are thin wrappers around the new bui
 * #491: Split the user guide's examples page into sub-pages
 * #493: Split the user guide's API reference into sub-pages per class
 * #506: Restructured the import and export documentation: grouped the CSV pages under "CSV Streaming" and moved the per-variant usage notes into the example pages
+* #395:
+  * Added a "Parquet File Serving" section to the user guide
+  * Documented the differences between the native Parquet import and the CSV streaming import
+  * Added a "Native Parquet Threading" page to the developer guide
+  * Renamed the "Import and Export Threading" page of the developer guide to "CSV Streaming Threading" and renamed the threading pages' files to match their titles

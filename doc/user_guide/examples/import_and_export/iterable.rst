@@ -3,8 +3,8 @@
 Iterable
 ========
 
-For a complete, runnable example, see `list.py
-<https://github.com/exasol/pyexasol/blob/master/examples/features/import_and_export/list.py>`__.
+For a complete, runnable example, see `iterable.py
+<https://github.com/exasol/pyexasol/blob/master/examples/features/import_and_export/iterable.py>`__.
 
 .. literalinclude:: ../../../../examples/features/import_and_export/iterable.py
     :language: python

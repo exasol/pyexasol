@@ -8,7 +8,8 @@
     :maxdepth: 2
     :hidden:
 
-    developer_guide/import_export_threading
+    developer_guide/csv_streaming_threading
+    developer_guide/native_parquet_threading
     developer_guide/integration_tests
     developer_guide/performance_tests
 
