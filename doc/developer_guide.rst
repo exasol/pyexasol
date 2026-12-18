@@ -9,6 +9,7 @@
     :hidden:
 
     developer_guide/import_export_threading
+    developer_guide/parquet_import_threading
     developer_guide/integration_tests
     developer_guide/performance_tests
 
