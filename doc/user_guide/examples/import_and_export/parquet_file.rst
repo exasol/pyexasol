@@ -60,7 +60,9 @@ code that works with one can fail with the other.
    * - ``callback_params``
      - Only ``max_files_per_batch``, see :ref:`parquet_callback_params`.
      - Arguments of
-       :meth:`~pyarrow.parquet.ParquetFile.iter_batches`.
+       `parquet.ParquetFile.iter_batches <https://arrow.apache.org/docs/python/generated/pyarrow.parquet.ParquetFile.html#pyarrow.parquet.ParquetFile.iter_batches>`__.
+       ``max_files_per_batch`` is removed from them first, so it has no effect and
+       raises no error.
    * - ``import_params``
      - Only those of the Parquet
        :class:`~pyexasol.query_builders.parquet.builders.ImportBuilder`, see
