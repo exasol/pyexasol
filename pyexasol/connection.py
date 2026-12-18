@@ -902,17 +902,14 @@ class ExaConnection:
         """
         Import a large amount of data from local parquet file(s).
 
-        The backend depends on the database version and the ``native`` argument, see
-        :ref:`variants`:
+        With ``native=True`` (the default) on Exasol 2026.1.0 and newer, the native Parquet
+        import is used. Otherwise, the CSV streaming import is used, see
+        :ref:`parquet_import_note`.
 
-        - **Exasol 2026.1.0 and newer:**
-
-          - ``native=True`` (the default): uses the native Parquet import, which serves
-            the files to the database. Its behavior differs from the CSV streaming
-            import, see :ref:`parquet_import_differences`.
-          - ``native=False``: uses the CSV streaming import.
-
-        - **Older Exasol versions:** always uses the CSV streaming import.
+        The two behave differently, so code that works with one can fail with the other.
+        The native import does no type conversion, runs one ``IMPORT`` per batch of files,
+        and makes ``last_statement()`` unreliable with several batches. See
+        :ref:`parquet_import_differences`.
 
         Args:
             source: Local filepath specification(s) to process. Can be one of:
