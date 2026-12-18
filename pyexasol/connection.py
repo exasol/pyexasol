@@ -904,7 +904,7 @@ class ExaConnection:
 
         With ``native=True`` (the default) on Exasol 2026.1.0 and newer, the native Parquet
         import is used. Otherwise, the CSV streaming import is used, see
-        :ref:`parquet_import_note`.
+        :ref:`the note on the variants page <parquet_import_note>`.
 
         The two behave differently, so code that works with one can fail with the other.
         The native import does no type conversion, runs one ``IMPORT`` per batch of files,
