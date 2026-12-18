@@ -79,7 +79,7 @@ argument as described in :ref:`this note <parquet_import_note>`.
      * ``native=True`` (the default): uses :ref:`parquet_serving`.
      * ``native=False``: uses :ref:`csv_streaming`.
 
-   * **Older Exasol versions:** always use :ref:`csv_streaming`.
+   * **Older Exasol versions:** always uses :ref:`csv_streaming`.
 
    The native Parquet import behaves differently from the CSV streaming import, so
    code that works with one can fail with the other. Check out

@@ -912,7 +912,7 @@ class ExaConnection:
             import, see :ref:`parquet_import_differences`.
           - ``native=False``: uses the CSV streaming import.
 
-        - **Older Exasol versions:** always use the CSV streaming import.
+        - **Older Exasol versions:** always uses the CSV streaming import.
 
         Args:
             source: Local filepath specification(s) to process. Can be one of:
