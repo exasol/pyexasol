@@ -60,13 +60,16 @@ the file.
 Responsibilities
 ----------------
 
-* **Calling thread:** ``ExaParquetImporter`` validates the parameters and splits the
-  files into batches. For each batch, it starts the HTTP threads and the SQL thread, and
-  waits for them.
+* **Calling thread:** ``ExaParquetImporter`` validates the parameters, runs
+  ``ensure_no_nested_columns`` before any thread starts, and splits the files into
+  batches. For each batch, it starts the HTTP threads and the SQL thread, and waits for
+  them. It also owns the transaction: it wraps multi-batch imports in
+  ``transaction_if_autocommit`` (autocommit off, then ``COMMIT`` or ``ROLLBACK``, then
+  autocommit back on), see :ref:`parquet_autocommit`.
 * **HTTP thread:** Owns a tunnel server and runs its request loop until a client has
   connected. The server connects out to Exasol to establish the tunnel, which yields an
   Exasol-internal address, and, if encryption is enabled, wraps the tunnel in TLS with an
-  ad-hoc certificate. The request handler then serves the file.
+  ad-hoc certificate that is generated once per import and shared by all HTTP threads. The request handler then serves the file.
 * **SQL thread:** Builds and executes the ``IMPORT INTO ... FROM PARQUET`` statement.
   The statement contains one clause per file with the address of its HTTP thread, so
   Exasol can connect to it.
@@ -90,7 +93,7 @@ one keep-alive connection:
 * A valid range that cannot be satisfied returns ``416 Range Not Satisfiable``.
 
 The handler follows RFC 9110 for ``Range`` requests and streams the requested bytes in
-chunks. The coordinator waits for the SQL thread first, and then terminates and joins the HTTP
+chunks. The calling thread waits for the SQL thread first, and then terminates and joins the HTTP
 threads. This differs from the CSV streaming variants, as the HTTP threads do not
 depend on a callback finishing. A failure of the SQL thread surfaces before cleanup
 waits for the HTTP threads.
@@ -100,7 +103,7 @@ Understanding Failures
 
 An exception can originate in the SQL operation or in any of the HTTP threads. Since the
 components depend on one another, one failure can cause a secondary failure elsewhere.
-When a batch fails, the coordinator terminates all HTTP threads, aborts the statement if
+When a batch fails, the calling thread terminates all HTTP threads, aborts the statement if
 it is still running, and collects the exceptions in ``ExaNativeParquetImportError``.
 
 The HTTP side records its errors instead of printing them:
@@ -115,4 +118,4 @@ The HTTP side records its errors instead of printing them:
 
 Conversely, a failure in the SQL thread, for example because the database rejects the
 types of a file, can leave HTTP threads waiting for a request that never comes. This is
-why the coordinator terminates them.
+why the calling thread terminates them.
