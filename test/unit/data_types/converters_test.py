@@ -69,6 +69,26 @@ FROM_INTERVAL_CASES = [
         "-02 00:04:05.5",
         id="negative-default-day-precision",
     ),
+    pytest.param(
+        ExaTimeDelta(days=-1),
+        "-000000000 23:59:59.999999999",
+        id="negative-nanoseconds-rounded-to-one-day",
+    ),
+    pytest.param(
+        ExaTimeDelta(days=-3),
+        "-000000002 23:59:59.999999999",
+        id="negative-nanoseconds-rounded-across-day-boundary",
+    ),
+    pytest.param(
+        ExaTimeDelta(seconds=-1),
+        "-000000000 00:00:00.999999999",
+        id="negative-nanoseconds-rounded-to-one-second",
+    ),
+    pytest.param(
+        ExaTimeDelta(0),
+        "-000000000 00:00:00.000000000",
+        id="negative-zero",
+    ),
 ]
 
 
