@@ -68,6 +68,7 @@ The classes in `pyexasol/http_transport.py` are thin wrappers around the new bui
 * #395: Moved the import and export examples to `examples/features/import_and_export/` and renamed them (e.g. `b01_pandas.py` is now `pandas_dataframe.py`, the parallel ones are in the `parallel/` subdirectory). Modernized them with context managers.
 * #493: Moved the remaining examples into appropriate subdirectories of `examples/` and updated to exasol-toolbox 13.0.0
 * #495: Modernized the examples to use context managers, share a `connect()` helper function, and share data
+* #509: Added support for Python 3.15
 
 ## Documentation
 
