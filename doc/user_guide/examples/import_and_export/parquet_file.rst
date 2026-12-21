@@ -35,23 +35,110 @@ The ``source`` can be:
     - a :class:`pathlib.Path`, which can be either a file or a directory. If it is a
       directory, all files matching the pattern ``*.parquet`` are processed.
 
-.. _native_parquet_import:
+``import_from_parquet`` has two backends, the native Parquet import and the CSV
+streaming import. Which one is used depends on the database version and the
+``native`` argument, see the :ref:`note on the variants page <parquet_import_note>`.
 
-On Exasol 2026.1.0 and newer, the native Parquet import is the default.
+.. _parquet_import_differences:
 
-    Pass ``native=False`` to use the callback-based import instead, which streams CSV and
-    converts types through CSV. See :meth:`pyexasol.ExaConnection.import_from_parquet` for
-    all differences.
+Backend Differences
+~~~~~~~~~~~~~~~~~~~
 
-    The native import does not convert between types, so the Parquet column types must
-    match the table (e.g. a Parquet double cannot be imported into a ``DECIMAL``
-    column). This also applies to ``BOOLEAN`` columns: ``export_to_parquet`` exports
-    them as ``1``/``0`` by default, which are read as ``int64`` and cannot be imported
-    into a ``BOOLEAN`` column. Export them as ``true``/``false`` instead, using
-    ``export_params={"boolean": "true/false"}``.
+The native Parquet import behaves differently from the CSV streaming import, so
+code that works with one can fail with the other.
 
-    The native import imports the files in batches of ``max_files_per_batch``
-    (default 1), the only ``callback_params`` key it accepts.
+.. list-table::
+   :header-rows: 1
+   :widths: 20 40 40
+
+   * - Topic
+     - Native Parquet import
+     - CSV streaming import
+   * - Type conversion
+     - None. The Parquet types must match the table, see :ref:`parquet_types`.
+     - The database converts the CSV values to the column types.
+   * - ``callback_params``
+     - Only ``max_files_per_batch``, see :ref:`parquet_callback_params`.
+     - Arguments of
+       `parquet.ParquetFile.iter_batches <https://arrow.apache.org/docs/python/generated/pyarrow.parquet.ParquetFile.html#pyarrow.parquet.ParquetFile.iter_batches>`__.
+       ``max_files_per_batch`` is removed from them first, so it has no effect and
+       raises no error.
+   * - ``import_params``
+     - Only those of the Parquet
+       :class:`~pyexasol.query_builders.parquet.builders.ImportBuilder`, see
+       :ref:`parquet_parameters`.
+     - Only those of the CSV
+       :class:`~pyexasol.query_builders.csv.builders.ImportBuilder`, see
+       :ref:`csv_parameters`.
+   * - Statements
+     - One ``IMPORT`` per batch of files, see :ref:`parquet_serving_batches`.
+     - A single ``IMPORT`` for all files.
+   * - :meth:`~pyexasol.ExaConnection.last_statement`
+     - More complicated, see :ref:`parquet_autocommit`.
+     - Always the total ``rowcount()`` and ``execution_time``.
+
+.. _parquet_types:
+
+Types
++++++
+
+The native Parquet import does not convert types, so the Parquet column types must match
+the types declared for the table. For example:
+
+- A ``double`` cannot be imported into a ``DECIMAL`` column. Declare the column as
+  ``DOUBLE`` instead, as in the example below.
+- A ``boolean`` must be stored as ``true``/``false``. It cannot be stored as ``1``/``0``,
+  which is read as ``int64``.
+
+  - If the Parquet files come from :meth:`~pyexasol.ExaConnection.export_to_parquet`,
+    ``BOOLEAN`` columns are exported as ``1``/``0`` by default. To export them as
+    ``true``/``false`` instead, use ``export_params={"boolean": "true/false"}``.
+
+.. _parquet_autocommit:
+
+Autocommit
+++++++++++
+
+The native Parquet import runs one ``IMPORT`` per batch, so the transaction behavior and
+:meth:`~pyexasol.ExaConnection.last_statement` depend on autocommit and on the number of
+batches.
+
+.. rubric:: Autocommit on
+
+.. list-table::
+   :header-rows: 1
+
+   * - Batches
+     - Transaction
+     - ``last_statement()``
+   * - One
+     - A single ``IMPORT`` is atomic, so no transaction is started.
+     - The ``IMPORT``, with the total ``rowcount()`` and ``execution_time``.
+   * - Several
+     - All batches run in one transaction. It is committed after the last batch. If any
+       batch fails, all batches are rolled back, so nothing is imported. Autocommit is
+       switched back on afterward.
+     - The ``COMMIT``, so ``rowcount()`` is 0.
+
+.. rubric:: Autocommit off
+
+.. list-table::
+   :header-rows: 1
+
+   * - Batches
+     - Transaction
+     - ``last_statement()``
+   * - One
+     - Nothing is committed or rolled back for you. A single ``IMPORT`` is atomic, so a
+       failure adds no rows to your open transaction.
+     - The ``IMPORT``, with the total ``rowcount()`` and ``execution_time``.
+   * - Several
+     - Nothing is committed or rolled back for you. If a later batch fails, the earlier
+       batches stay in your open transaction, so roll back to discard them.
+     - The last batch's ``IMPORT``, so ``rowcount()`` only covers that batch.
+
+With several batches, do not rely on ``last_statement()`` for the number of imported
+rows. Count the rows in the table instead.
 
 Example
 """""""
