@@ -10,7 +10,7 @@ CSV Streaming
     http_transport
 
 All :ref:`variants` stream CSV data between Python and Exasol, except
-``import_from_parquet`` under certain conditions, see the
+``import_from_parquet`` when the native Parquet import is selected, see the
 :ref:`note on the variants page <parquet_import_note>`.
 
 PyExasol provides many :ref:`variants` to import data to and export
