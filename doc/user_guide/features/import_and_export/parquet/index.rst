@@ -9,10 +9,10 @@ Parquet File Serving
     parameters
     http_transport
 
-Under certain conditions, :meth:`pyexasol.ExaConnection.import_from_parquet` uses the
-native Parquet import, as :ref:`detailed in this note <parquet_import_note>`. It
-**serves** your local Parquet files to the database, which reads and loads them
-directly. For the differences to the CSV streaming import, see
+With ``native=True`` on Exasol 2026.1.0 or newer,
+:meth:`pyexasol.ExaConnection.import_from_parquet` uses the native Parquet import, as
+:ref:`detailed in this note <parquet_import_note>`. It **serves** your local Parquet
+files to the database, which reads and loads them directly. For the differences to the CSV streaming import, see
 :ref:`parquet_import_differences`.
 
 To import local Parquet files, the native Parquet import:

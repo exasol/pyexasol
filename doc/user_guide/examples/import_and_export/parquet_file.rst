@@ -35,17 +35,19 @@ The ``source`` can be:
     - a :class:`pathlib.Path`, which can be either a file or a directory. If it is a
       directory, all files matching the pattern ``*.parquet`` are processed.
 
-``import_from_parquet`` has two backends, the native Parquet import and the CSV
-streaming import. Which one is used depends on the database version and the
-``native`` argument, see the :ref:`note on the variants page <parquet_import_note>`.
+``import_from_parquet`` has two backends, the CSV streaming import and the native
+Parquet import. The CSV streaming import is the default. The native Parquet import is
+opt-in with ``native=True`` and requires Exasol 2026.1.0 or newer, see the
+:ref:`note on the variants page <parquet_import_note>`.
 
 .. _parquet_import_differences:
 
 Backend Differences
 ~~~~~~~~~~~~~~~~~~~
 
-The native Parquet import behaves differently from the CSV streaming import, so
-code that works with one can fail with the other.
+The native Parquet import (``native=True``) behaves differently from the CSV streaming
+import (the default), so code that works with one can fail with the other. Adapt your
+code before you opt in to the native Parquet import.
 
 .. list-table::
    :header-rows: 1
@@ -82,7 +84,7 @@ code that works with one can fail with the other.
 Types
 +++++
 
-The native Parquet import does not convert types, so the Parquet column types must match
+The native Parquet import (``native=True``) does not convert types, so the Parquet column types must match
 the types declared for the table. For example:
 
 - A ``double`` cannot be imported into a ``DECIMAL`` column. Declare the column as
@@ -99,7 +101,7 @@ the types declared for the table. For example:
 Autocommit
 ++++++++++
 
-The native Parquet import runs one ``IMPORT`` per batch, so the transaction behavior and
+The native Parquet import (``native=True``) runs one ``IMPORT`` per batch, so the transaction behavior and
 :meth:`~pyexasol.ExaConnection.last_statement` depend on autocommit and on the number of
 batches.
 

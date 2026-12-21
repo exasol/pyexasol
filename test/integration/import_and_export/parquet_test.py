@@ -68,18 +68,6 @@ def create_table(connection, table_name: str, ddl_columns: str) -> None:
     connection.execute(f"CREATE OR REPLACE TABLE {table_name} ({ddl_columns})")
 
 
-def import_skipping(connection, filepath, table_name, skip_cols: list[str]) -> None:
-    """Import with ``SkipCols``, turning Exasol's process crash into its own error."""
-    try:
-        connection.import_from_parquet(
-            filepath, table_name, import_params={"parquet_skip_cols": skip_cols}
-        )
-    except ExaImportError as e:
-        if "tool process exited unexpectedly" in str(e):
-            raise ExasolToolProcessCrash(str(e)) from e
-        raise
-
-
 MAP_CRASH_XFAIL = pytest.mark.xfail(
     raises=ExasolToolProcessCrash,
     strict=True,
@@ -90,15 +78,11 @@ MAP_CRASH_XFAIL = pytest.mark.xfail(
 )
 
 
-def is_native_parquet_import(connection) -> bool:
-    return database_versions.MIN_VERSION_FOR_NATIVE_PARQUET_IMPORT.is_supported_by(
-        connection.exasol_db_version
-    )
-
-
 @pytest.fixture
 def require_native_parquet_import(connection):
-    if not is_native_parquet_import(connection):
+    if not database_versions.MIN_VERSION_FOR_NATIVE_PARQUET_IMPORT.is_supported_by(
+        connection.exasol_db_version
+    ):
         pytest.skip("Requires the native Parquet import")
 
 
@@ -157,18 +141,101 @@ class TestExportToParquet:
         assert pq.read_table(filepath) == expected
 
 
+@pytest.fixture
+def toggle_native(request):
+    """
+    The ``native`` value of ``import_from_parquet``, set by the ``parametrize`` over
+    the test class. The ``True`` case is skipped if the database does not support the
+    native Parquet import.
+    """
+    if request.param:
+        request.getfixturevalue("require_native_parquet_import")
+    return request.param
+
+
 @pytest.mark.parquet
+# Runs every test it decorates, e.g. a class, once with each ``native`` value
+@pytest.mark.parametrize(
+    "toggle_native",
+    [
+        pytest.param(False, id="csv_streaming"),
+        pytest.param(True, id="native"),
+    ],
+    indirect=True,
+)
 class TestImportFromParquet:
     def test_load_single_file(
-        self, tmp_path, empty_table, connection, table_name, all_data
+        self, tmp_path, empty_table, connection, table_name, all_data, toggle_native
     ):
         filepath = tmp_path / "single_file.parquet"
         write_parquet_file(filepath, all_data.list_dict)
 
-        connection.import_from_parquet(filepath, table_name)
+        connection.import_from_parquet(filepath, table_name, native=toggle_native)
 
         assert select_result(connection) == all_data.list_tuple()
 
+    @pytest.mark.parametrize(
+        "source_function",
+        [
+            pytest.param(lambda x: x, id="from_directory_specified_as_Path"),
+            pytest.param(
+                lambda x: str(x) + "/*.parquet", id="from_string_specified_with_glob"
+            ),
+        ],
+    )
+    def test_load_from_multiple_files(
+        self,
+        tmp_path,
+        empty_table,
+        connection,
+        table_name,
+        all_data,
+        source_function: Callable,
+        toggle_native,
+    ):
+        write_parquet_file(tmp_path / "first_file.parquet", all_data.list_dict)
+        write_parquet_file(tmp_path / "second_file.parquet", [all_data.list_dict[-1]])
+
+        connection.import_from_parquet(
+            source=source_function(tmp_path), table=table_name, native=toggle_native
+        )
+
+        expected = all_data.list_tuple() + [all_data.list_tuple()[-1]]
+        assert select_result(connection) == expected
+
+
+@pytest.mark.parquet
+@pytest.mark.parquet_csv_streaming_only
+class TestImportFromParquetCsvStreaming:
+    def test_load_specific_columns_import(
+        self,
+        tmp_path,
+        empty_table,
+        connection,
+        table_name,
+        file_data_with_nested_column,
+        reduced_import_data,
+    ):
+        # ``columns`` is a feature of the callback based import only
+        filepath = tmp_path / "single_file.parquet"
+        write_parquet_file(filepath, file_data_with_nested_column)
+
+        reduced_columns = ["FIRST_NAME", "LAST_NAME", "AGE", "SCORE"]
+
+        connection.import_from_parquet(
+            filepath,
+            table_name,
+            import_params={"columns": reduced_columns},
+            callback_params={"columns": reduced_columns},
+            native=False,
+        )
+
+        assert select_result(connection) == reduced_import_data.list_tuple()
+
+
+@pytest.mark.parquet
+@pytest.mark.usefixtures("require_native_parquet_import")
+class TestImportFromParquetNativeParquet:
     @pytest.mark.parametrize(
         "max_files_per_batch",
         [
@@ -189,36 +256,11 @@ class TestImportFromParquet:
             five_files,
             table_name,
             callback_params={"max_files_per_batch": max_files_per_batch},
+            native=True,
         )
 
         assert sorted(select_result(connection)) == sorted(all_data.list_tuple() * 5)
 
-    def test_load_specific_columns_callback_import(
-        self,
-        tmp_path,
-        empty_table,
-        connection,
-        table_name,
-        file_data_with_nested_column,
-        reduced_import_data,
-    ):
-        filepath = tmp_path / "single_file.parquet"
-        write_parquet_file(filepath, file_data_with_nested_column)
-
-        reduced_columns = ["FIRST_NAME", "LAST_NAME", "AGE", "SCORE"]
-
-        # ``columns`` is a feature of the callback based import only
-        connection.import_from_parquet(
-            filepath,
-            table_name,
-            import_params={"columns": reduced_columns},
-            callback_params={"columns": reduced_columns},
-            native=False,
-        )
-
-        assert select_result(connection) == reduced_import_data.list_tuple()
-
-    @pytest.mark.usefixtures("require_native_parquet_import")
     def test_skip_columns_native_import(
         self,
         tmp_path,
@@ -237,11 +279,11 @@ class TestImportFromParquet:
             filepath,
             table_name,
             import_params={"parquet_skip_cols": [str(nested_index)]},
+            native=True,
         )
 
         assert select_result(connection) == all_data.list_tuple()
 
-    @pytest.mark.usefixtures("require_native_parquet_import")
     @pytest.mark.parametrize(
         "nested_type, nested_value",
         [
@@ -294,13 +336,80 @@ class TestImportFromParquet:
             filepath,
             table_name,
             import_params={"parquet_skip_cols": ["1", "3"]},
+            native=True,
         )
 
         assert connection.execute(f"SELECT * FROM {table_name}").fetchall() == [
             (1, "a")
         ]
 
-    @pytest.mark.usefixtures("require_native_parquet_import")
+
+@pytest.mark.parquet
+@pytest.mark.usefixtures("require_native_parquet_import")
+class TestNativeParquetBehavior:
+    """
+    Edge cases of the native import's ``parquet_skip_cols``. Most of them check how
+    the database reacts, which is why they are kept apart from the basic tests.
+    """
+
+    @staticmethod
+    def import_skipping(connection, filepath, table_name, skip_cols: list[str]) -> None:
+        """Import with ``SkipCols``, turning Exasol's process crash into its own error."""
+        try:
+            connection.import_from_parquet(
+                filepath,
+                table_name,
+                import_params={"parquet_skip_cols": skip_cols},
+                native=True,
+            )
+        except ExaImportError as e:
+            if "tool process exited unexpectedly" in str(e):
+                raise ExasolToolProcessCrash(str(e)) from e
+            raise
+
+    @staticmethod
+    def prepare_nested_in_middle(
+        tmp_path, connection, table_name, nested_type, nested_value
+    ):
+        """
+        Nested column in the middle. File: ID=0, NESTED=1, NAME=2 (top-level numbering),
+        table (ID, NAME). With leaf numbering, a struct or a map (2 leaves) would shift
+        NAME to 3.
+        """
+        filepath = write_columns_file(
+            tmp_path,
+            [
+                ("ID", pa.int64(), 1),
+                ("NESTED", nested_type, nested_value),
+                ("NAME", pa.string(), "a"),
+            ],
+        )
+        create_table(connection, table_name, "ID DECIMAL(18,0), NAME VARCHAR(20)")
+        return filepath
+
+    @staticmethod
+    def prepare_with_map_in_middle(tmp_path, connection, table_name):
+        """
+        Map in the middle. File: ID=0, MAP=1, NAME=2, X=3 (top-level numbering),
+        table (ID, NAME, X). None of the ways to skip a map that is not the last column
+        works on Exasol 2026.1.0, and none treats the map as two columns.
+        """
+        filepath = write_columns_file(
+            tmp_path,
+            [
+                ("ID", pa.int64(), 1),
+                ("MAP", MAP_TYPE, MAP_VALUE),
+                ("NAME", pa.string(), "a"),
+                ("X", pa.int64(), 7),
+            ],
+        )
+        create_table(
+            connection,
+            table_name,
+            "ID DECIMAL(18,0), NAME VARCHAR(20), X DECIMAL(18,0)",
+        )
+        return filepath
+
     @pytest.mark.parametrize(
         "nested_type, nested_value",
         [
@@ -308,189 +417,133 @@ class TestImportFromParquet:
             pytest.param(MAP_TYPE, MAP_VALUE, id="map"),
         ],
     )
-    class TestSkipNestedColumnInTheMiddle:
-        """
-        File: ID=0, NESTED=1, NAME=2 (top-level numbering), table (ID, NAME).
-        With leaf numbering, a struct or a map (2 leaves) would shift NAME to 3.
-        """
-
-        @staticmethod
-        def prepare(tmp_path, connection, table_name, nested_type, nested_value):
-            filepath = write_columns_file(
-                tmp_path,
-                [
-                    ("ID", pa.int64(), 1),
-                    ("NESTED", nested_type, nested_value),
-                    ("NAME", pa.string(), "a"),
-                ],
-            )
-            create_table(connection, table_name, "ID DECIMAL(18,0), NAME VARCHAR(20)")
-            return filepath
-
-        def test_skip_nested_column(
-            self, request, tmp_path, connection, table_name, nested_type, nested_value
-        ):
-            if nested_type == MAP_TYPE:
-                request.applymarker(MAP_CRASH_XFAIL)
-            filepath = self.prepare(
-                tmp_path, connection, table_name, nested_type, nested_value
-            )
-
-            import_skipping(connection, filepath, table_name, ["1"])
-
-            assert connection.execute(f"SELECT * FROM {table_name}").fetchall() == [
-                (1, "a")
-            ]
-
-        def test_range_counts_nested_column_as_one_column(
-            self, tmp_path, connection, table_name, nested_type, nested_value
-        ):
-            # ``1..2`` skips NESTED and NAME, leaving only ID. With leaf numbering it
-            # would use up the 2 leaves and import ID and NAME.
-            filepath = self.prepare(
-                tmp_path, connection, table_name, nested_type, nested_value
-            )
-
-            with pytest.raises(ExaImportError, match=r"ETL-6009.*source \(=1\)"):
-                import_skipping(connection, filepath, table_name, ["1..2"])
-
-        def test_not_skipping_the_nested_column_is_rejected_by_pyexasol(
-            self, tmp_path, connection, table_name, nested_type, nested_value
-        ):
-            # 2 is NAME, so the nested column is still imported.
-            filepath = self.prepare(
-                tmp_path, connection, table_name, nested_type, nested_value
-            )
-
-            with pytest.raises(ValueError, match="hierarchical"):
-                import_skipping(connection, filepath, table_name, ["2"])
-
-    @pytest.mark.usefixtures("require_native_parquet_import")
-    class TestSkipMapColumn:
-        """
-        File: ID=0, MAP=1, NAME=2, X=3 (top-level numbering), table (ID, NAME, X).
-        None of the ways to skip a map that is not the last column works on
-        Exasol 2026.1.0, and none treats the map as two columns.
-        """
-
-        @staticmethod
-        def prepare(tmp_path, connection, table_name):
-            filepath = write_columns_file(
-                tmp_path,
-                [
-                    ("ID", pa.int64(), 1),
-                    ("MAP", MAP_TYPE, MAP_VALUE),
-                    ("NAME", pa.string(), "a"),
-                    ("X", pa.int64(), 7),
-                ],
-            )
-            create_table(
-                connection,
-                table_name,
-                "ID DECIMAL(18,0), NAME VARCHAR(20), X DECIMAL(18,0)",
-            )
-            return filepath
-
-        @pytest.mark.parametrize(
-            "skip_cols",
-            [
-                pytest.param(["1"], id="1", marks=MAP_CRASH_XFAIL),
-                # Out of range, so it behaves like ["1"].
-                pytest.param(
-                    ["1", "4"], id="1_and_out_of_range_4", marks=MAP_CRASH_XFAIL
-                ),
-            ],
+    def test_skip_nested_column_in_middle(
+        self, request, tmp_path, connection, table_name, nested_type, nested_value
+    ):
+        if nested_type == MAP_TYPE:
+            request.applymarker(MAP_CRASH_XFAIL)
+        filepath = self.prepare_nested_in_middle(
+            tmp_path, connection, table_name, nested_type, nested_value
         )
-        def test_skip_only_the_map(self, tmp_path, connection, table_name, skip_cols):
-            filepath = self.prepare(tmp_path, connection, table_name)
 
-            import_skipping(connection, filepath, table_name, skip_cols)
+        self.import_skipping(connection, filepath, table_name, ["1"])
 
-            assert connection.execute(f"SELECT * FROM {table_name}").fetchall() == [
-                (1, "a", 7)
-            ]
-
-        @pytest.mark.parametrize(
-            "skip_cols, skipped",
-            [
-                pytest.param(["1", "2"], "MAP and NAME", id="1_2"),
-                pytest.param(["1..2"], "MAP and NAME", id="1..2"),
-                pytest.param(["1", "3"], "MAP and X", id="1_3"),
-                pytest.param(["1..2", "4"], "MAP and NAME", id="1..2_and_4"),
-            ],
-        )
-        def test_second_index_skips_another_column_not_a_second_map_part(
-            self, tmp_path, connection, table_name, skip_cols, skipped
-        ):
-            # If a map counted as 2 columns, "1,2" would skip only the map and the
-            # import would succeed. Instead, 2 columns are left (``skipped`` are gone).
-            filepath = self.prepare(tmp_path, connection, table_name)
-
-            # Exasol may append a "tool process exited unexpectedly" crash to the
-            # ETL-6009 message (flaky), so call the import directly and only
-            # check for the column-count error.
-            with pytest.raises(ExaImportError, match=r"ETL-6009.*source \(=2\)"):
-                connection.import_from_parquet(
-                    filepath,
-                    table_name,
-                    import_params={"parquet_skip_cols": skip_cols},
-                )
-
-        def test_exasol_rejects_an_imported_map(self, tmp_path, connection, table_name):
-            # Skipping NAME instead of the map. pyexasol's own check is bypassed,
-            # to see what Exasol does.
-            filepath = self.prepare(tmp_path, connection, table_name)
-
-            with (
-                patch("pyexasol.transport.parquet.importer.ensure_no_nested_columns"),
-                pytest.raises(ExaImportError, match=r"ETL-2218.*unsupported"),
-            ):
-                import_skipping(connection, filepath, table_name, ["2"])
-
-        def test_skip_map_in_the_last_position(self, tmp_path, connection, table_name):
-            filepath = write_columns_file(
-                tmp_path,
-                [
-                    ("ID", pa.int64(), 1),
-                    ("NAME", pa.string(), "a"),
-                    ("MAP", MAP_TYPE, MAP_VALUE),
-                ],
-            )
-            create_table(connection, table_name, "ID DECIMAL(18,0), NAME VARCHAR(20)")
-
-            import_skipping(connection, filepath, table_name, ["2"])
-
-            assert connection.execute(f"SELECT * FROM {table_name}").fetchall() == [
-                (1, "a")
-            ]
+        assert connection.execute(f"SELECT * FROM {table_name}").fetchall() == [
+            (1, "a")
+        ]
 
     @pytest.mark.parametrize(
-        "source_function",
+        "nested_type, nested_value",
         [
-            pytest.param(lambda x: x, id="from_directory_specified_as_Path"),
-            pytest.param(
-                lambda x: str(x) + "/*.parquet", id="from_string_specified_with_glob"
-            ),
+            pytest.param(STRUCT_TYPE, STRUCT_VALUE, id="struct"),
+            pytest.param(MAP_TYPE, MAP_VALUE, id="map"),
         ],
     )
-    def test_load_from_multiple_files(
-        self,
-        tmp_path,
-        empty_table,
-        connection,
-        table_name,
-        all_data,
-        source_function: Callable,
+    def test_range_counts_nested_column_in_middle_as_one_column(
+        self, tmp_path, connection, table_name, nested_type, nested_value
     ):
-        write_parquet_file(tmp_path / "first_file.parquet", all_data.list_dict)
-        write_parquet_file(tmp_path / "second_file.parquet", [all_data.list_dict[-1]])
-
-        connection.import_from_parquet(
-            source=source_function(tmp_path), table=table_name
+        # ``1..2`` skips NESTED and NAME, leaving only ID. With leaf numbering it
+        # would use up the 2 leaves and import ID and NAME.
+        filepath = self.prepare_nested_in_middle(
+            tmp_path, connection, table_name, nested_type, nested_value
         )
 
-        expected = all_data.list_tuple() + [all_data.list_tuple()[-1]]
-        assert select_result(connection) == expected
+        with pytest.raises(ExaImportError, match=r"ETL-6009.*source \(=1\)"):
+            self.import_skipping(connection, filepath, table_name, ["1..2"])
+
+    @pytest.mark.parametrize(
+        "nested_type, nested_value",
+        [
+            pytest.param(STRUCT_TYPE, STRUCT_VALUE, id="struct"),
+            pytest.param(MAP_TYPE, MAP_VALUE, id="map"),
+        ],
+    )
+    def test_not_skipping_nested_column_in_middle_is_rejected_by_pyexasol(
+        self, tmp_path, connection, table_name, nested_type, nested_value
+    ):
+        # 2 is NAME, so the nested column is still imported.
+        filepath = self.prepare_nested_in_middle(
+            tmp_path, connection, table_name, nested_type, nested_value
+        )
+
+        with pytest.raises(ValueError, match="hierarchical"):
+            self.import_skipping(connection, filepath, table_name, ["2"])
+
+    @pytest.mark.parametrize(
+        "skip_cols",
+        [
+            pytest.param(["1"], id="1", marks=MAP_CRASH_XFAIL),
+            # Out of range, so it behaves like ["1"].
+            pytest.param(["1", "4"], id="1_and_out_of_range_4", marks=MAP_CRASH_XFAIL),
+        ],
+    )
+    def test_skip_only_map_in_middle(self, tmp_path, connection, table_name, skip_cols):
+        filepath = self.prepare_with_map_in_middle(tmp_path, connection, table_name)
+
+        self.import_skipping(connection, filepath, table_name, skip_cols)
+
+        assert connection.execute(f"SELECT * FROM {table_name}").fetchall() == [
+            (1, "a", 7)
+        ]
+
+    @pytest.mark.parametrize(
+        "skip_cols, skipped",
+        [
+            pytest.param(["1", "2"], "MAP and NAME", id="1_2"),
+            pytest.param(["1..2"], "MAP and NAME", id="1..2"),
+            pytest.param(["1", "3"], "MAP and X", id="1_3"),
+            pytest.param(["1..2", "4"], "MAP and NAME", id="1..2_and_4"),
+        ],
+    )
+    def test_map_in_middle_second_index_skips_another_column_not_a_second_map_part(
+        self, tmp_path, connection, table_name, skip_cols, skipped
+    ):
+        # If a map counted as 2 columns, "1,2" would skip only the map and the
+        # import would succeed. Instead, 2 columns are left (``skipped`` are gone).
+        filepath = self.prepare_with_map_in_middle(tmp_path, connection, table_name)
+
+        # Exasol may append a "tool process exited unexpectedly" crash to the
+        # ETL-6009 message (flaky), so call the import directly and only
+        # check for the column-count error.
+        with pytest.raises(ExaImportError, match=r"ETL-6009.*source \(=2\)"):
+            connection.import_from_parquet(
+                filepath,
+                table_name,
+                import_params={"parquet_skip_cols": skip_cols},
+                native=True,
+            )
+
+    def test_exasol_rejects_an_imported_map_in_middle(
+        self, tmp_path, connection, table_name
+    ):
+        """
+        Skipping NAME instead of the map. PyExasol's own check is bypassed,
+        to see what Exasol does.
+        """
+        filepath = self.prepare_with_map_in_middle(tmp_path, connection, table_name)
+
+        with (
+            patch("pyexasol.transport.parquet.importer.ensure_no_nested_columns"),
+            pytest.raises(ExaImportError, match=r"ETL-2218.*unsupported"),
+        ):
+            self.import_skipping(connection, filepath, table_name, ["2"])
+
+    def test_skip_map_in_the_last_position(self, tmp_path, connection, table_name):
+        filepath = write_columns_file(
+            tmp_path,
+            [
+                ("ID", pa.int64(), 1),
+                ("NAME", pa.string(), "a"),
+                ("MAP", MAP_TYPE, MAP_VALUE),
+            ],
+        )
+        create_table(connection, table_name, "ID DECIMAL(18,0), NAME VARCHAR(20)")
+
+        self.import_skipping(connection, filepath, table_name, ["2"])
+
+        assert connection.execute(f"SELECT * FROM {table_name}").fetchall() == [
+            (1, "a")
+        ]
 
 
 @pytest.mark.parquet
@@ -522,7 +575,10 @@ class TestImportFromParquetErrors:
 
         with pytest.raises(ExaImportError):
             connection.import_from_parquet(
-                five_files, table_name, callback_params={"max_files_per_batch": 5}
+                five_files,
+                table_name,
+                callback_params={"max_files_per_batch": 5},
+                native=True,
             )
 
         assert self._import_threads() == threads_before
@@ -536,7 +592,10 @@ class TestImportFromParquetErrors:
 
         with pytest.raises(ExaImportError):
             connection.import_from_parquet(
-                five_files, table_name, callback_params={"max_files_per_batch": 2}
+                five_files,
+                table_name,
+                callback_params={"max_files_per_batch": 2},
+                native=True,
             )
 
         # batches [0, 1] were imported, but batch [2, 3] failed, so all is rolled back
@@ -551,7 +610,10 @@ class TestImportFromParquetErrors:
 
         with pytest.raises(ExaImportError):
             connection.import_from_parquet(
-                five_files, table_name, callback_params={"max_files_per_batch": 2}
+                five_files,
+                table_name,
+                callback_params={"max_files_per_batch": 2},
+                native=True,
             )
 
         assert connection.attr["autocommit"] is False

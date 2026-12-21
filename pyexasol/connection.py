@@ -897,13 +897,13 @@ class ExaConnection:
         table: str | tuple[str, ...],
         callback_params: dict | None = None,
         import_params: dict | None = None,
-        native: bool = True,
+        native: bool = False,
     ):
         """
         Import a large amount of data from local parquet file(s).
 
-        With ``native=True`` (the default) on Exasol 2026.1.0 and newer, the native Parquet
-        import is used. Otherwise, the CSV streaming import is used, see
+        By default, the CSV streaming import is used. With ``native=True``, the native
+        Parquet import is used, which requires Exasol 2026.1.0 or newer. See
         :ref:`the note on the variants page <parquet_import_note>`.
 
         The two behave differently, so code that works with one can fail with the other.
@@ -941,36 +941,43 @@ class ExaConnection:
                 - Native Parquet import:
                   :class:`pyexasol.query_builders.parquet.builders.ImportBuilder`
             native:
-                Whether to use the native Parquet import where the database supports it
-                (Exasol 2026.1.0 and newer). Defaults to ``True``. If ``False``, the CSV
-                streaming import is always used.
+                Defaults to ``False``, which uses the CSV streaming import. If ``True``,
+                use the native Parquet import, which requires Exasol 2026.1.0 or newer.
+
+        Raises:
+            ValueError: If ``native=True`` and the database is older than Exasol 2026.1.0
+                (or its version is unknown), or if ``source`` matches no files or the
+                files have nested columns.
         """
         parquet_files = get_parquet_files(source)
 
         # Copy so the caller's dict is not modified.
         callback_params = dict(callback_params or {})
 
-        # Callback import: local parquet files are streamed to Exasol as CSV.
-        if (
-            not native
-            or not database_versions.MIN_VERSION_FOR_NATIVE_PARQUET_IMPORT.is_supported_by(
+        if native:
+            if not database_versions.MIN_VERSION_FOR_NATIVE_PARQUET_IMPORT.is_supported_by(
                 self.exasol_db_version
-            )
-        ):
-            # Only used by the native import, so it must not reach the callback import.
-            callback_params.pop("max_files_per_batch", None)
-            ensure_no_nested_columns(parquet_files, callback_params.get("columns"))
-            return self.import_from_callback(
-                cb.import_from_parquet_files,
-                parquet_files,
-                table,
-                callback_params,
-                import_params,
+            ):
+                raise ValueError(
+                    "native=True requires Exasol "
+                    f"{database_versions.MIN_VERSION_FOR_NATIVE_PARQUET_IMPORT.version} "
+                    f"or newer, but the database version is {self.exasol_db_version}."
+                )
+            # Native Parquet import: Exasol reads the local parquet files directly.
+            return ExaParquetImporter(self).import_from_native_parquet(
+                parquet_files, table, import_params, callback_params
             )
 
-        # Native Parquet import: Exasol reads the local parquet files directly.
-        return ExaParquetImporter(self).import_from_native_parquet(
-            parquet_files, table, import_params, callback_params
+        # CSV streaming import: local parquet files are streamed to Exasol as CSV.
+        # Only used by the native import, so it must not reach the callback import.
+        callback_params.pop("max_files_per_batch", None)
+        ensure_no_nested_columns(parquet_files, callback_params.get("columns"))
+        return self.import_from_callback(
+            cb.import_from_parquet_files,
+            parquet_files,
+            table,
+            callback_params,
+            import_params,
         )
 
     def export_to_callback(
