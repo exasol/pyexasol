@@ -10,7 +10,7 @@ Each batch of files is handled by cooperating threads. The calling
 thread orchestrates the batch, one HTTP thread per file serves that file, and one SQL
 thread executes the database statement. All of them are created by
 ``ExaParquetImporter``, which :meth:`ExaConnection.import_from_parquet` uses when
-:ref:`native import applies <parquet_import_note>`.
+called with ``native=True``, see :ref:`this note <parquet_import_note>`.
 
 .. mermaid::
 

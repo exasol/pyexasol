@@ -30,9 +30,9 @@ The linked example pages show how to use each variant and give usage-specific no
    which sets up the example data, and see :ref:`example_connect` for the connection.
 
 Under the hood, all variants stream CSV data between Python and Exasol over an HTTP
-transport, see :ref:`csv_streaming`. The one exception is ``import_from_parquet`` when it
-uses :ref:`parquet_serving`, which depends on the database version and the ``native``
-argument as described in :ref:`this note <parquet_import_note>`.
+transport, see :ref:`csv_streaming`. The one exception is ``import_from_parquet`` with
+``native=True``, which uses :ref:`parquet_serving`, as described in
+:ref:`this note <parquet_import_note>`.
 
 .. list-table::
    :header-rows: 1
@@ -56,7 +56,7 @@ argument as described in :ref:`this note <parquet_import_note>`.
      - * :meth:`~pyexasol.ExaConnection.export_to_parquet`
        * :meth:`~pyexasol.ExaConnection.import_from_parquet`
 
-         * The import path depends on certain conditions, as described in :ref:`this note <parquet_import_note>`.
+         * The import uses CSV streaming by default. The native Parquet import is opt-in with ``native=True``, as described in :ref:`this note <parquet_import_note>`.
      - :ref:`example_parquet`
    * - Polars
      - * :meth:`~pyexasol.ExaConnection.export_to_polars`
@@ -71,16 +71,13 @@ argument as described in :ref:`this note <parquet_import_note>`.
 
 .. note::
 
-   ``import_from_parquet`` chooses how to import, depending on the database version
-   and the ``native`` argument:
+   ``import_from_parquet`` chooses how to import with the ``native`` argument:
 
-   * **Exasol 2026.1.0 and newer:**
-
-     * ``native=True`` (the default): uses :ref:`parquet_serving`.
-     * ``native=False``: uses :ref:`csv_streaming`.
-
-   * **Older Exasol versions:** always uses :ref:`csv_streaming`.
+   * ``native=False`` (the default): uses :ref:`csv_streaming`
+   * ``native=True``: uses :ref:`parquet_serving`. This requires Exasol 2026.1.0 or
+     newer. With an older database, a ``ValueError`` is raised.
 
    The native Parquet import behaves differently from the CSV streaming import, so
    code that works with one can fail with the other. Check out
-   :ref:`parquet_import_differences` for the details.
+   :ref:`parquet_import_differences` for the details, and adapt your code before you
+   opt in.
