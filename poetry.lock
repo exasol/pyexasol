@@ -6518,5 +6518,5 @@ ujson = ["ujson"]
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.11.5,<3.15"
-content-hash = "049ce288b543bf20e625a6f31ad3e1d5ecced546b0c0b0fb30427f50d0b29f53"
+python-versions = ">=3.11.5,<3.16"
+content-hash = "f4a2e37c9f4f0659299752e847159f5e66a033734e42d03abab17ecf9cfad4f7"
