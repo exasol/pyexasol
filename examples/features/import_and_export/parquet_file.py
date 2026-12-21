@@ -14,8 +14,9 @@ from examples._config import connect
 with tempfile.TemporaryDirectory() as directory_path:
 
     # Export from Exasol table into the temporary directory into a local
-    # parquet file. BOOLEAN columns are exported as true/false so that they can
-    # be imported again, including with the native Parquet import.
+    # parquet file. BOOLEAN columns are exported as true/false (not 1/0) so that
+    # the files can be imported again with either import, including the native
+    # Parquet import, see the commented-out line below.
     with connect(compression=True) as C:
         C.export_to_parquet(
             dst=directory_path,
@@ -30,8 +31,9 @@ with tempfile.TemporaryDirectory() as directory_path:
 
     print(f"EXPORTED {statement.rowcount()} rows in {statement.execution_time}s")
 
-    # Prepare empty table for import. The column types must match the parquet
-    # files, which is why user_rating is declared as DOUBLE here.
+    # Prepare empty table for import. The default CSV streaming import converts
+    # types, but the native Parquet import does not, so the column types must
+    # match the parquet files. This is why user_rating is declared as DOUBLE here.
     with connect(compression=True) as C:
         C.execute("""
             CREATE OR REPLACE TABLE users_copy
@@ -54,7 +56,14 @@ with tempfile.TemporaryDirectory() as directory_path:
     # Import from temporary directory with a local parquet file into an Exasol
     # table
     with connect(compression=True) as C:
-        C.import_from_parquet(source=filepath_glob, table="users_copy")
+        C.import_from_parquet(
+            source=filepath_glob,
+            table="users_copy",
+            # By default, the CSV streaming import is used. If your database is
+            # Exasol 2026.1.0 or newer, you can try out the native Parquet import
+            # instead by using:
+            # native=True,
+        )
 
         imported_rows = C.execute("SELECT COUNT(*) FROM users_copy").fetchval()
 
