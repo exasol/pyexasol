@@ -16,6 +16,7 @@ class ExaLocalConfig:
     arg_types = {
         "autocommit": bool,
         "snapshot_transactions": bool,
+        "connection_timeout": int,
         "socket_timeout": int,
         "query_timeout": int,
         "compression": bool,
@@ -24,6 +25,8 @@ class ExaLocalConfig:
         "fetch_size_bytes": int,
         "lower_ident": bool,
         "quote_ident": bool,
+        "resolve_hostnames": bool,
+        "protocol_version": int,
         "verbose_error": bool,
         "debug": bool,
         "udf_output_port": int,
