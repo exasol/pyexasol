@@ -22,7 +22,7 @@ class ExaFormatter(string.Formatter):
 
     safe_ident_regexp = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
     safe_decimal_regexp = re.compile(r"^(\+|-)?[0-9]+(\.[0-9]+)?$")
-    safe_float_regexp = re.compile(r"^(\+|-)?[0-9]+(\.[0-9]+((e|E)(\+|-)[0-9]+)?)?$")
+    safe_float_regexp = re.compile(r"^(\+|-)?[0-9]+(\.[0-9]+)?((e|E)(\+|-)?[0-9]+)?$")
 
     def __init__(self, connection):
         self.connection = connection
