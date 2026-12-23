@@ -1,15 +1,15 @@
-Import and Export Threading
-===========================
+CSV Streaming Threading
+=======================
 
-The :doc:`user guide's import and export overview
-<../user_guide/features/import_and_export/index>` describes the
-public behavior and links to further usage details. This page complements it
-with an implementation-oriented view of the threads and transport components
-behind callback-based ``IMPORT`` and ``EXPORT`` operations. The diagrams make
-the ownership, data flow, and error-propagation relationships easier to trace
-when developing or debugging PyExasol.
+For the public behavior and usage details, see the :doc:`import and export overview
+<../user_guide/features/import_and_export/index>` and
+:doc:`CSV Streaming <../user_guide/features/import_and_export/csv/index>`.
+This page complements them with an implementation-oriented view of the threads and transport
+components behind the CSV streaming variants of ``IMPORT`` and ``EXPORT``. The diagrams
+make the ownership, data flow, and error-propagation relationships easier to trace when
+developing or debugging PyExasol.
 
-The callback variants of ``IMPORT`` and ``EXPORT`` use three cooperating threads.
+These variants of ``IMPORT`` and ``EXPORT`` use three cooperating threads.
 The calling thread runs the user callback, while an HTTP thread transfers data
 and a SQL thread executes the database statement. The HTTP thread and SQL thread
 are workers created by :meth:`ExaConnection.import_from_callback` or
@@ -107,7 +107,3 @@ also fail because its ``IMPORT`` or ``EXPORT`` transport was interrupted. Both
 failures can therefore appear in the aggregated exception. Conversely, if the
 SQL thread fails first, it terminates the HTTP thread; the HTTP thread may then
 exit without an independent exception.
-
-For the public behavior and callback variants, see :doc:`the user guide
-<../user_guide/features/import_and_export/index>` and
-:doc:`HTTP Transport <../user_guide/features/import_and_export/csv/http_transport>`.

@@ -7,6 +7,7 @@ Importing and Exporting
     :maxdepth: 2
 
     csv/index
+    parquet/index
 
 
 PyExasol provides many :ref:`variants` to import data to and export data from an Exasol
@@ -29,8 +30,9 @@ The linked example pages show how to use each variant and give usage-specific no
    which sets up the example data, and see :ref:`example_connect` for the connection.
 
 Under the hood, all variants stream CSV data between Python and Exasol over an HTTP
-transport, see :ref:`csv_streaming`. The one exception is ``import_from_parquet`` when it
-uses the native Parquet import\*, which does not stream CSV.
+transport, see :ref:`csv_streaming`. The one exception is ``import_from_parquet`` with
+``native=True``, which uses :ref:`parquet_serving`, as described in
+:ref:`this note <parquet_import_note>`.
 
 .. list-table::
    :header-rows: 1
@@ -52,7 +54,9 @@ uses the native Parquet import\*, which does not stream CSV.
      - :ref:`example_pandas`
    * - Parquet
      - * :meth:`~pyexasol.ExaConnection.export_to_parquet`
-       * :meth:`~pyexasol.ExaConnection.import_from_parquet`\*
+       * :meth:`~pyexasol.ExaConnection.import_from_parquet`
+
+         * The import uses CSV streaming by default. The native Parquet import is opt-in with ``native=True``, as described in :ref:`this note <parquet_import_note>`.
      - :ref:`example_parquet`
    * - Polars
      - * :meth:`~pyexasol.ExaConnection.export_to_polars`
@@ -63,13 +67,17 @@ uses the native Parquet import\*, which does not stream CSV.
        * :meth:`~pyexasol.ExaConnection.import_from_callback`
      - :ref:`example_customization`
 
+.. _parquet_import_note:
+
 .. note::
 
-   \* On Exasol 2026.1.0 and newer, ``import_from_parquet`` uses the native Parquet import by
-   default, which does not stream CSV and is therefore not covered by :ref:`csv_streaming`
-   or its parameters.
+   ``import_from_parquet`` chooses how to import with the ``native`` argument:
 
-   Pass ``native=False`` to use the callback-based import, which streams
-   CSV. The behavior of ``import_from_parquet`` also differs subtly depending on whether
-   ``native`` is true or not, see the import usage notes in
-   :ref:`the Parquet example <native_parquet_import>`.
+   * ``native=False`` (the default): uses :ref:`csv_streaming`
+   * ``native=True``: uses :ref:`parquet_serving`. This requires Exasol 2026.1.0 or
+     newer. With an older database, a ``ValueError`` is raised.
+
+   The native Parquet import behaves differently from the CSV streaming import, so
+   code that works with one can fail with the other. Check out
+   :ref:`parquet_import_differences` for the details, and adapt your code before you
+   opt in.
