@@ -77,6 +77,8 @@ def test_safe_identifier_conversion(connection):
         ("1.0", 1.0),
         (1.0, 1.0),
         (1e1, 10),
+        (1e-07, 1e-07),
+        (1e16, 1e16),
     ],
 )
 def test_safe_float_conversion(connection, value, expected):
