@@ -38,11 +38,7 @@ def test_import_from_polars(connection, empty_table, data_dict, all_data):
     table_name = empty_table
 
     df = pl.from_records(data_dict)
-    connection.import_from_polars(
-        df,
-        table_name,
-        callback_params={"datetime_format": "%Y-%m-%d %H:%M:%S.%f"},
-    )
+    connection.import_from_polars(df, table_name)
     connection.commit()
 
     result = connection.execute(
@@ -63,11 +59,7 @@ def test_import_from_polars_lazy(connection, empty_table, data_dict, all_data):
     table_name = empty_table
 
     lf = pl.from_records(data_dict).lazy()
-    connection.import_from_polars(
-        lf,
-        table_name,
-        callback_params={"datetime_format": "%Y-%m-%d %H:%M:%S.%f"},
-    )
+    connection.import_from_polars(lf, table_name)
     connection.commit()
 
     result = connection.execute(
