@@ -1,5 +1,6 @@
 from . import constant
 from .exceptions import ExaRuntimeError
+from .statement import ExaStatement
 
 
 class ExaMetaData:
@@ -60,11 +61,12 @@ class ExaMetaData:
         object_name = self.connection.format.default_format_ident_value(schema_name)
 
         if self.connection.protocol_version() >= constant.PROTOCOL_V2:
-            st = self.execute_meta_nosql(
+            return self._has_exact_match(
                 "getSchemas",
                 {
                     "schema": object_name,
                 },
+                {"NAME": object_name},
             )
         else:
             st = self.execute_snapshot(
@@ -107,13 +109,14 @@ class ExaMetaData:
             object_name = self.connection.format.default_format_ident_value(table_name)
 
         if self.connection.protocol_version() >= constant.PROTOCOL_V2:
-            st = self.execute_meta_nosql(
+            return self._has_exact_match(
                 "getTables",
                 {
                     "schema": object_schema,
                     "table": object_name,
                     "tableTypes": ["TABLE"],
                 },
+                {"SCHEMA": object_schema, "NAME": object_name},
             )
         else:
             st = self.execute_snapshot(
@@ -158,13 +161,14 @@ class ExaMetaData:
             object_name = self.connection.format.default_format_ident_value(view_name)
 
         if self.connection.protocol_version() >= constant.PROTOCOL_V2:
-            st = self.execute_meta_nosql(
+            return self._has_exact_match(
                 "getTables",
                 {
                     "schema": object_schema,
                     "table": object_name,
                     "tableTypes": ["VIEW"],
                 },
+                {"SCHEMA": object_schema, "NAME": object_name},
             )
         else:
             st = self.execute_snapshot(
@@ -563,6 +567,26 @@ class ExaMetaData:
         return self.connection.cls_statement(
             self.connection, meta_command, meta_params, meta_nosql=True, **options
         )
+
+    def _has_exact_match(self, meta_command, meta_params, expected):
+        """
+        Check if a no SQL metadata command returns a row with exactly the expected values.
+
+        The server treats names in metadata commands as SQL ``LIKE`` patterns, so the
+        result may include other objects, e.g. ``MYXTABLE`` for ``MY_TABLE``.
+        """
+        # Connection options and custom `cls_statement` may change rows, do not use them
+        st = ExaStatement(
+            self.connection,
+            meta_command,
+            meta_params,
+            meta_nosql=True,
+            fetch_dict=True,
+            fetch_mapper=None,
+            lower_ident=False,
+        )
+
+        return any(expected.items() <= row.items() for row in st)
 
     def __repr__(self):
         return f"<{self.__class__.__name__} session_id={self.connection.session_id()}>"
